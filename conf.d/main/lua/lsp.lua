@@ -257,7 +257,15 @@ end
 -------------------------
 -- mason lspconfig
 -------------------------
-local lsp_exclude = { 'rust_analyzer', 'jdtls' }
+-- 装了 rustaceanvim / nvim-java 就由它们启动对应 server（排除 mason 的自动启用，避免双客户端或绕过其配置）；
+-- 未装时 Rust/Java 文件没有任何客户端，mason 的 rust-analyzer 走 after/lsp/rust_analyzer.lua 自动启用。
+local lsp_exclude = {}
+if utils.installed('rustaceanvim') then
+  table.insert(lsp_exclude, 'rust_analyzer')
+end
+if utils.installed('nvim-java') then
+  table.insert(lsp_exclude, 'jdtls')
+end
 if vim.g.ensure_installed then
   if vim.fn.index(vim.g.ensure_installed, 'pyright') >= 0 then
     table.insert(lsp_exclude, 'basedpyright')
@@ -310,7 +318,27 @@ function M.LspAction(method, open_position)
   local clients = vim.lsp.get_clients({ bufnr = 0 })
   local encoding = clients[1] and clients[1].offset_encoding or 'utf-16'
   local params = vim.tbl_extend('force', vim.lsp.util.make_position_params(0, encoding), method == 'references' and { context = { includeDeclaration = false } } or {})
-  local all_results = vim.lsp.buf_request_sync(0, handler, params, 500)
+  if #clients == 0 then
+    vim.api.nvim_set_var("lsp_found", 0)
+    return
+  end
+  -- 冷启动的服务器（如 rust-analyzer 加载工作区期间）可能立刻回空结果，重试一次
+  local all_results
+  for attempt = 1, 2 do
+    all_results = vim.lsp.buf_request_sync(0, handler, params, 2000)
+    local count = 0
+    if type(all_results) == 'table' then
+      for _, client_result in pairs(all_results) do
+        if client_result and client_result['result'] then
+          count = count + #client_result['result']
+        end
+      end
+    end
+    if count > 0 or attempt == 2 then
+      break
+    end
+    vim.wait(1500)
+  end
   if type(all_results) ~= 'table' then
     vim.api.nvim_set_var("lsp_found", 0)
     return
