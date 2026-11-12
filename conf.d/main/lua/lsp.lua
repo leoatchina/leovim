@@ -569,10 +569,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.api.nvim_set_hl(0, 'LspCodeLens', { fg = '#888888', bg = '#432345', italic = false })
       codelens.attach(bufnr)
       map(nx, "<M-c>", function() codelens.toggle(bufnr) end, opts_echo)
-      map(nx, "<leader>C", vim.lsp.codelens.run, opts_echo)
+      map(nx, "gc", vim.lsp.codelens.run, opts_echo)
     else
       map(nx, "<M-c>", [[<Cmd>echo "No codelens for current buffer."<Cr>]], opts_echo)
-      map(nx, "<leader>C", [[<Cmd>echo "No codelens for current buffer."<Cr>]], opts_echo)
+      map(nx, "gc", [[<Cmd>echo "No codelens for current buffer."<Cr>]], opts_echo)
     end
     -- code action
     map(n, "<F2>", vim.lsp.buf.rename, opts_echo)

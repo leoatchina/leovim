@@ -78,8 +78,8 @@ imap <silent><expr><C-j> coc#float#has_scroll() ? "\<C-r>=coc#float#scroll(1)\<C
 imap <silent><expr><C-k> coc#float#has_scroll() ? "\<C-r>=coc#float#scroll(0)\<Cr>" : "\<C-k>"
 " inlayHint/codeLens/codeaction
 nmap <silent><leader>i :CocCommand document.toggleInlayHint<Cr>
-nmap <silent><leader>C :CocCommand document.toggleCodeLens<Cr>
-nmap <silent><M-c> <Plug>(coc-codelens-action)
+nmap <silent><M-c> :CocCommand document.toggleCodeLens<Cr>
+nmap <silent>gc <Plug>(coc-codelens-action)
 " call hierarchy
 nnoremap <silent>gh :call CocAction('showIncomingCalls')<Cr>
 nnoremap <silent>gl :call CocAction('showOutgoingCalls')<Cr>
