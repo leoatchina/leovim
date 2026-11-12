@@ -237,10 +237,6 @@ endfunction
 " FzfSearch (moved from plugin/search.vim)
 " --------------------------
 if executable('rg')
-    command! -bang -nargs=* FzfBLines call fzf#vim#grep(
-                \ 'rg --with-filename --column --line-number --no-heading --smart-case . ' . fnameescape(utils#expand('%:p')),
-                \ fzf#vim#with_preview({'options': ' --no-sort --layout reverse --query '.shellescape(<q-args>).' --with-nth=4.. --delimiter=":"'}),
-                \ 1)
     command! -bang -nargs=* FzfRg call fzf#vim#grep(
                 \ 'rg  --column --line-number --no-heading --color=always --smart-case ' . fzf#shellescape(<q-args>) . ' ./',
                 \ fzf#vim#with_preview({'options': ' --nth 4.. --delimiter=":"'}),
