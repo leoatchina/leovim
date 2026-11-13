@@ -93,7 +93,7 @@ endif
 " latex
 " ------------------------------
 if pack#get('latex') && executable(get(g:, "vimtex_view_method", ''))
-    PackAdd 'lervag/vimtex', {'for': 'latex'}
+    PackAdd 'lervag/vimtex', {'for': 'tex'}
 endif
 " ------------------------------
 " markdown
@@ -112,7 +112,7 @@ endif
 if pack#get('markdown')
     PackAdd 'leoatchina/vim-table-mode'
     PackAdd 'junegunn/vim-journal', {'for': 'markdown'}
-    PackAdd 'ferrine/md-img-paste.vim', {'for': ['markdown', 'vim-plug', 'txt', 'latex']}
+    PackAdd 'ferrine/md-img-paste.vim', {'for': ['markdown', 'vim-plug', 'text', 'tex']}
     if g:node_version > 12 && (has('nvim') || v:version >= 801)
         PackAdd 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}
         PackAdd 'iamcco/mathjax-support-for-mkdp', {'for': ['markdown']}

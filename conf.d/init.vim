@@ -95,6 +95,7 @@ let dir_list = {
             \ 'directory': '~/.vim/swap',
             \ }
 if has('persistent_undo')
+    set undofile
     if has('nvim')
         let dir_list['undodir'] = '~/.vim/fundo'
     else
@@ -154,8 +155,9 @@ nnoremap <silent>gk k
 nnoremap <expr>k (v:count > 1 ? "m'" . v:count : '') . 'gk'
 nnoremap <expr>j (v:count > 1 ? "m'" . v:count : '') . 'gj'
 " bs tab
-nnoremap <Bs> :set nohlsearch? nohlsearch!<Cr>
+nnoremap <Bs> :set nohlsearch! nohlsearch?<Cr>
 nnoremap <Cr> <C-i>
+autocmd CmdwinEnter * nnoremap <buffer><Cr> <Cr>
 nnoremap gb 2g;I
 " case change && Z map
 nnoremap ZU m1gUiw`1

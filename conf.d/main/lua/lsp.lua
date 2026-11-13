@@ -284,27 +284,6 @@ require("mason-lspconfig").setup({
 ---------------------
 -- LspAction
 ---------------------
-local function get_lsp_loc(value)
-  -- filename
-  local filename = value.uri or value.targetUri
-  if filename == nil then
-    return nil
-  end
-  -- range
-  local range = value.range or value.targetRange
-  if range == nil then
-    return nil
-  end
-  -- jumpto position
-  local lnum = range.start.line + 1
-  local col = range.start.character + 1
-  -- return
-  return {
-    filename = filename,
-    lnum = lnum,
-    col = col
-  }
-end
 -- main action
 function M.LspAction(method, open_position)
   local handler_dict = {
@@ -315,22 +294,33 @@ function M.LspAction(method, open_position)
     references = 'textDocument/references',
   }
   local handler = handler_dict[method]
-  local clients = vim.lsp.get_clients({ bufnr = 0 })
-  local encoding = clients[1] and clients[1].offset_encoding or 'utf-16'
-  local params = vim.tbl_extend('force', vim.lsp.util.make_position_params(0, encoding), method == 'references' and { context = { includeDeclaration = false } } or {})
+  local bufnr = vim.api.nvim_get_current_buf()
+  vim.api.nvim_set_var("lsp_found", 0)
+  local clients = vim.lsp.get_clients({ bufnr = bufnr, method = handler })
   if #clients == 0 then
-    vim.api.nvim_set_var("lsp_found", 0)
     return
+  end
+  local function params_fn(client)
+    local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+    if method == 'references' then
+      params.context = { includeDeclaration = false }
+    end
+    return params
   end
   -- 冷启动的服务器（如 rust-analyzer 加载工作区期间）可能立刻回空结果，重试一次
   local all_results
   for attempt = 1, 2 do
-    all_results = vim.lsp.buf_request_sync(0, handler, params, 2000)
+    all_results = vim.lsp.buf_request_sync(bufnr, handler, params_fn, 2000)
     local count = 0
     if type(all_results) == 'table' then
       for _, client_result in pairs(all_results) do
-        if client_result and client_result['result'] then
-          count = count + #client_result['result']
+        local result = client_result and client_result['result']
+        if type(result) == 'table' then
+          if result.uri or result.targetUri then
+            count = count + 1
+          else
+            count = count + #result
+          end
         end
       end
     end
@@ -340,63 +330,40 @@ function M.LspAction(method, open_position)
     vim.wait(1500)
   end
   if type(all_results) ~= 'table' then
-    vim.api.nvim_set_var("lsp_found", 0)
     return
   end
   -- collect results from all clients
-  local result = {}
-  for _, client_result in pairs(all_results) do
-    if client_result and client_result['result'] then
-      for _, item in ipairs(client_result['result']) do
-        table.insert(result, item)
+  local items = {}
+  for client_id, client_result in pairs(all_results) do
+    local result = client_result and client_result['result']
+    if type(result) == 'table' then
+      -- 单个 Location（非列表）也要包成列表
+      if result.uri or result.targetUri then
+        result = { result }
+      end
+      local client = vim.lsp.get_client_by_id(client_id)
+      local offset_encoding = client and client.offset_encoding or 'utf-16'
+      for _, item in ipairs(vim.lsp.util.locations_to_items(result, offset_encoding)) do
+        table.insert(items, item)
       end
     end
   end
-  if #result == 0 then
-    vim.api.nvim_set_var("lsp_found", 0)
+  if #items == 0 then
     return
   end
-  local qflist = {}
-  local add_qf = #result > 1 or open_position == 'quickfix'
-  for _, value in pairs(result) do
-    if value == nil then
-      goto continue
-    end
-    local loc = get_lsp_loc(value)
-    if loc == nil then
-      goto continue
-    else
-      if loc.filename:match("^file:") then
-        loc.filename = loc.filename:gsub("^file:[/]*", "")
-        if vim.fn.has('win32') == 1 then
-          loc.filename = loc.filename:gsub("%%3A", ":")
-        else
-          loc.filename = '/' .. loc.filename
-        end
-      end
-      if add_qf then
-        local text = vim.fn.readfile(loc.filename)[loc.lnum]
-        table.insert(qflist , {
-          filename = loc.filename,
-          lnum = loc.lnum,
-          col = loc.col,
-          text = text
-        })
-      else
-        vim.api.nvim_set_var("lsp_found", 1)
-        vim.api.nvim_command(open_position .. ' ' .. loc.filename)
-        vim.api.nvim_win_set_cursor(0, {loc.lnum, loc.col})
-        return
-      end
-    end
-    ::continue::
-  end
-  if next(qflist) then
+  if #items > 1 or open_position == 'quickfix' then
+    vim.fn.setqflist({}, ' ', { title = 'LSP ' .. method, items = items })
     vim.api.nvim_set_var("lsp_found", 1)
-    vim.fn.setqflist(qflist)
-  else
-    vim.api.nvim_set_var("lsp_found", 0)
+    return
   end
+  local item = items[1]
+  local same_buf = open_position == 'edit'
+    and vim.uri_to_bufnr(item.user_data.uri or item.user_data.targetUri) == bufnr
+  if not same_buf then
+    vim.cmd(open_position .. ' ' .. vim.fn.fnameescape(item.filename))
+  end
+  vim.api.nvim_win_set_cursor(0, { item.lnum, math.max(item.col - 1, 0) })
+  vim.api.nvim_set_var("lsp_found", 1)
 end
 ---------------------------
 -- 符号局部使用跳转 (供 tags.vim 单向调用，纯同步服务，无反向依赖)
@@ -580,8 +547,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     ---------------------------
     -- semantic token highlight: 仅在没有 Treesitter 的情况下才启用 LSP semantic tokens
     ---------------------------
-    local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
-    local has_ts = (ok and parser ~= nil) or (vim.treesitter.highlighter.active[bufnr] ~= nil)
+    local has_ts = vim.treesitter.highlighter.active[bufnr] ~= nil
     local has_st = client.server_capabilities.semanticTokensProvider
       or (client.supports_method and client:supports_method('textDocument/semanticTokens'))
     if has_st then

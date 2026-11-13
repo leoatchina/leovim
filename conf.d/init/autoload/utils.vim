@@ -320,7 +320,7 @@ function! utils#get_python_prog()
 endfunction
 
 function! utils#move_to_end_and_add_semicolon() abort
-    execute "normal! :s/\\s\\+$//e\<CR>"
+    silent keeppatterns s/\s\+$//e
     normal! g_
     if index(['c', 'cpp', 'csharp', 'rust', 'java', 'perl', 'php', 'javascript', 'typescript', 'go', 'r'], &ft) >= 0
         if index([';', '{', '}'], getline('.')[col('.') - 1]) >= 0
