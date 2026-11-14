@@ -59,11 +59,7 @@ endif
 " --------------------------------
 " common maps
 " --------------------------------
-if pack#installed_snacks()
-    nnoremap <silent><M-k>t <Cmd>lua Snacks.picker.colorschemes()<Cr>
-    nnoremap <silent><M-k>f :filetype<Space>
-    nnoremap <silent><M-k><M-k> <Cmd>lua Snacks.picker.commands()<Cr>
-elseif pack#installed_leaderf()
+if pack#installed_leaderf()
     nnoremap <silent><M-k>t :LeaderfColorscheme<Cr>
     nnoremap <silent><M-k>f :LeaderfFiletype<Cr>
     nnoremap <silent><M-k><M-k> :LeaderfCommand<Cr>
