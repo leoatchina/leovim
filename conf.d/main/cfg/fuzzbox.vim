@@ -6,14 +6,16 @@ let g:fuzzbox_keymaps = {
             \ 'menu_down': ["\<C-j>", "\<Down>"],
             \ 'menu_up': ["\<C-k>", "\<Up>"],
             \ }
+" Extra open keys merged into fuzzbox's default actions:
+" C-x (and C-s) open in split (plugin default), C-] additionally opens in vsplit.
+let g:fuzzbox_actions = {"\<C-]>": function('fuzzbox#internal#actions#OpenFileVSplit')}
 let g:fuzzbox_root_patterns = copy(g:root_patterns)
 let g:fuzzbox_include_hidden = 0
 let g:fuzzbox_exclude_dir = ['.git', '.hg', '.svn', '.vscode', '.idea', '.root', '.ccls']
 let g:fuzzbox_exclude_file = ['*.swp', 'tags', '*.exe', '*.so', '*.dll', '*.pyd', '*.msi']
 
-command! -nargs=* FuzzyRootFiles call fuzzbox#Launch('files', {'cwd': utils#get_root_dir(), 'prompt_text': <q-args>})
-command! -nargs=* FuzzGitFiles call fuzzbox#Launch('files', {'cwd': utils#get_vcs_dir(), 'command': 'git ls-files', 'prompt_text': <q-args>})
-
+command! -nargs=* FuzzyRootFiles call fuzzbox#Launch('files', {'actions': g:fuzzbox_actions, 'cwd': utils#get_root_dir(), 'prompt_text': <q-args>})
+command! -nargs=* FuzzGitFiles call fuzzbox#Launch('files', {'actions': g:fuzzbox_actions, 'cwd': utils#get_vcs_dir(), 'command': 'git ls-files', 'prompt_text': <q-args>})
 " Enumerate content once; the files selector fuzzily filters file:line:col:text.
 let s:search_last = {'cwd': '', 'root': '', 'git': ''}
 function! s:search(scope, ...) abort
@@ -35,6 +37,8 @@ function! s:search(scope, ...) abort
         let command = 'grep -R -I -n -e "^" .'
     endif
     call fuzzbox#Launch('files', {
+    call fuzzbox#Launch('files', {
+                \ 'actions': g:fuzzbox_actions,
                 \ 'title': 'Content Search',
                 \ 'command': command,
                 \ 'cwd': dir,

@@ -28,23 +28,7 @@ endif
 xmap <C-j> %
 xmap <C-k> g%
 " --------------------------------
-" funzzy finder
-" --------------------------------
-if pack#planned_fzf()
-    nmap m<tab> <plug>(fzf-maps-n)
-    xmap m<tab> <plug>(fzf-maps-x)
-    omap m<tab> <plug>(fzf-maps-o)
-    command! FzfRunCommands call FzfCallCommands('FzfRunCommands', 'Fzf', ['FzfAg', 'FzfRG'])
-endif
-if pack#planned_leaderf()
-    nnoremap <leader>F :Leaderf
-    nnoremap <silent><leader>L :Leaderf --recall<Cr>
-    nnoremap <silent><leader>; :Leaderf --next<Cr>
-    nnoremap <silent><leader>, :Leaderf --previous<Cr>
-    nnoremap <silent><M-k><M-l> :LeaderfSelf<Cr>
-endif
-" --------------------------------
-" commands && highlights
+" common maps
 " --------------------------------
 if pack#installed_snacks()
     nnoremap <silent><M-k><M-f> <Cmd>lua Snacks.picker.commands()<Cr>
@@ -56,9 +40,6 @@ elseif pack#planned_fzf()
     nnoremap <silent><M-k><M-f> :FzfRunCommands<Cr>
     nnoremap <silent><M-k>h :FzfHighlight<Cr>
 endif
-" --------------------------------
-" common maps
-" --------------------------------
 if pack#installed_leaderf()
     nnoremap <silent><M-k>t :LeaderfColorscheme<Cr>
     nnoremap <silent><M-k>f :LeaderfFiletype<Cr>

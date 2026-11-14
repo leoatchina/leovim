@@ -311,3 +311,7 @@ command! -nargs=0 FzfSearchGitLast call s:fzf_search(3)
 command! -nargs=? FzfSearchGit call s:fzf_search(<q-args>, 3)
 " the <leader>/, <Tab>/ and \ key layers stay in plugin/search.vim, where the
 " snacks branch maps the same keys through its own backend.
+nmap m<tab> <plug>(fzf-maps-n)
+xmap m<tab> <plug>(fzf-maps-x)
+omap m<tab> <plug>(fzf-maps-o)
+command! FzfRunCommands call FzfCallCommands('FzfRunCommands', 'Fzf', ['FzfAg', 'FzfRG'])

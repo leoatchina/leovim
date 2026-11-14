@@ -61,6 +61,7 @@ snacks.setup({
     win = {
       input = {
         keys = {
+          ['<C-x>'] = { 'edit_split', mode = { 'i', 'n' } },
           ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
           ['<C-]>'] = { 'edit_vsplit', mode = { 'i', 'n' } },
         },
@@ -68,6 +69,7 @@ snacks.setup({
       list = {
         keys = {
           ['<C-]>'] = 'edit_vsplit',
+          ['<C-x>'] = 'edit_split',
         },
       },
     },
