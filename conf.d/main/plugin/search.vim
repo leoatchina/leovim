@@ -6,6 +6,8 @@ if pack#installed_snacks()
     nnoremap <silent><nowait><M-l><M-l> <Cmd>lua Snacks.picker.lines()<Cr>
 elseif pack#installed_leaderf()
     nnoremap <nowait><M-l><M-l> :Leaderf line --fuzzy --no-sort<Cr>
+elseif pack#installed_fzf()
+    nnoremap <nowait><M-l><M-l> :FzfBlines<Cr>
 endif
 if pack#installed_leaderf()
     nnoremap <silent><nowait><M-l><M-a> :Leaderf line --fuzzy --all --no-sort<Cr>
@@ -142,51 +144,7 @@ au Filetype qf nnoremap <buffer>W :cfdo! up
 " --------------------------
 " <leader>: search from get_root (utils#get_root_dir), \: from git root, <Tab>: from cwd
 " --------------------------
-if pack#installed_snacks()
-    nnoremap <nowait><leader>/ <Cmd>lua Snacks.picker.grep({ dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    nnoremap <nowait><leader>. <Cmd>lua Snacks.picker.resume()<Cr>
-    nnoremap <nowait><leader>\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('<cword>'), dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    xnoremap <nowait><leader>\ :<C-u>lua Snacks.picker.grep({ search = vim.fn['utils#get_visual'](), dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    nnoremap <nowait><leader>? <Cmd>lua Snacks.picker.grep({ search = vim.fn.getreg('"'), dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    nnoremap <nowait><leader>f/ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:t:r'), dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    nnoremap <nowait><leader>f\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:p:h:t'), dirs = { vim.fn['utils#get_root_dir']() } })<Cr>
-    nnoremap <nowait><Tab>/ <Cmd>lua Snacks.picker.grep({ dirs = { vim.fn.getcwd() } })<Cr>
-    nnoremap <nowait><Tab>. <Cmd>lua Snacks.picker.resume()<Cr>
-    nnoremap <nowait><Tab>\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('<cword>'), dirs = { vim.fn.getcwd() } })<Cr>
-    xnoremap <nowait><Tab>\ :<C-u>lua Snacks.picker.grep({ search = vim.fn['utils#get_visual'](), dirs = { vim.fn.getcwd() } })<Cr>
-    nnoremap <nowait><Tab>? <Cmd>lua Snacks.picker.grep({ search = vim.fn.getreg('"'), dirs = { vim.fn.getcwd() } })<Cr>
-    nnoremap <nowait><Tab>f/ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:t:r'), dirs = { vim.fn.getcwd() } })<Cr>
-    nnoremap <nowait><Tab>f\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:p:h:t'), dirs = { vim.fn.getcwd() } })<Cr>
-    nnoremap <nowait>\/ <Cmd>lua Snacks.picker.grep({ dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-    nnoremap <nowait>\. <Cmd>lua Snacks.picker.resume()<Cr>
-    nnoremap <nowait>\\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('<cword>'), dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-    xnoremap <nowait>\\ :<C-u>lua Snacks.picker.grep({ search = vim.fn['utils#get_visual'](), dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-    nnoremap <nowait>\? <Cmd>lua Snacks.picker.grep({ search = vim.fn.getreg('"'), dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-    nnoremap <nowait>\f/ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:t:r'), dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-    nnoremap <nowait>\f\ <Cmd>lua Snacks.picker.grep({ search = vim.fn.expand('%:p:h:t'), dirs = { vim.fn['utils#get_vcs_dir']() } })<Cr>
-elseif pack#installed_fuzzbox()
-    nnoremap <nowait><leader>/ :FuzzySearchAll<Cr>
-    nnoremap <nowait><leader>. :FuzzySearchAllLast<Cr>
-    nnoremap <nowait><leader>\ :FuzzySearchAll <C-r><C-w>
-    xnoremap <nowait><leader>\ :<C-u>FuzzySearchAll <C-r>=utils#get_visual()<Cr>
-    nnoremap <nowait><leader>? :FuzzySearchAll <C-r>=@"<Cr><Cr>
-    nnoremap <nowait><leader>f/ :FuzzySearchAll <C-r>=utils#file_name_no_ext()<Cr><Cr>
-    nnoremap <nowait><leader>f\ :FuzzySearchAll <C-r>=utils#basename(utils#abs_dir())<Cr><Cr>
-    nnoremap <nowait><Tab>/ :FuzzySearch<Cr>
-    nnoremap <nowait><Tab>. :FuzzySearchLast<Cr>
-    nnoremap <nowait><Tab>\ :FuzzySearch <C-r><C-w>
-    xnoremap <nowait><Tab>\ :<C-u>FuzzySearch <C-r>=utils#get_visual()<Cr>
-    nnoremap <nowait><Tab>? :FuzzySearch <C-r>=@"<Cr><Cr>
-    nnoremap <nowait><Tab>f/ :FuzzySearch <C-r>=utils#file_name_no_ext()<Cr><Cr>
-    nnoremap <nowait><Tab>f\ :FuzzySearch <C-r>=utils#basename(utils#abs_dir())<Cr><Cr>
-    nnoremap <nowait>\/ :FuzzySearchGit<Cr>
-    nnoremap <nowait>\. :FuzzySearchGitLast<Cr>
-    nnoremap <nowait>\\ :FuzzySearchGit <C-r><C-w>
-    xnoremap <nowait>\\ :<C-u>FuzzySearchGit <C-r>=utils#get_visual()<Cr>
-    nnoremap <nowait>\? :FuzzySearchGit <C-r>=@"<Cr><Cr>
-    nnoremap <nowait>\f/ :FuzzySearchGit <C-r>=utils#file_name_no_ext()<Cr><Cr>
-    nnoremap <nowait>\f\ :FuzzySearchGit <C-r>=utils#basename(utils#abs_dir())<Cr><Cr>
-elseif pack#installed_fzf()
+if  pack#installed_fzf()
     nnoremap <nowait><leader>/ :FzfSearchAll<Cr>
     nnoremap <nowait><leader>. :FzfSearchAllLast<Cr>
     nnoremap <nowait><leader>\ :FzfSearchAll <C-r><C-w>
@@ -213,12 +171,8 @@ let s:search_tool = []
 if pack#installed_leaderf() && executable('rg')
     call add(s:search_tool, 'leaderf')
 endif
-if pack#installed_snacks()
-    call add(s:search_tool, 'snacks')
-elseif pack#installed_fzf()
+if pack#installed_fzf()
     call add(s:search_tool, 'fzf')
-elseif pack#installed_fuzzbox()
-    call add(s:search_tool, 'fuzzbox')
 endif
 call add(s:search_tool, 'grep')
 let g:search_tool = join(s:search_tool, '-')

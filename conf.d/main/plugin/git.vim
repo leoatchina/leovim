@@ -144,7 +144,7 @@ if pack#planned('vim-fugitive')
     " fugitive log workspace: cursor on a commit, then
     "   df -> gdv commit diff view (g:gdv_keymap)
     "   <Tab>/<Space> -> Gvdiff/Gdiff that revision (FileType git maps)
-    nnoremap <silent><M-g>\ :Git log --oneline -- %<Cr>
+    nnoremap <silent><M-g>L :Git log --oneline -- %<Cr>
     " compare with history version
     let g:fugitive_summary_format = "%as-[%an]: %s"
     function! s:diff_log_revision(vertical) abort
@@ -187,8 +187,9 @@ if pack#planned('vim-fugitive')
         endif
     endfunction
 endif
-" Current-file history list: best backend first; GV replaces only on vim
-" without LeaderF (GV needs fugitive, zero python/node deps).
+" Current-file diff (`g\`) and current-file history (`<M-g>\`): best backend
+" first; GV replaces only on vim without LeaderF (GV needs fugitive, zero
+" python/node deps).
 if pack#installed('diffview-plus.nvim')
     nnoremap <M-g>m :DiffviewMergeFiles<Space>
     nnoremap <M-g>d :DiffviewDiffFiles<Space>
@@ -211,28 +212,27 @@ if pack#planned_leaderf()
     nnoremap <silent><M-g>e :Leaderf git log --side-by-side --explorer<Cr>
     nnoremap <silent><M-g>o :Leaderf git log --side-by-side<Cr>
     nnoremap <silent><M-g>l :Leaderf git log --side-by-side --current-line<Cr>
-    nnoremap <silent>g\ :Leaderf git log --side-by-side --current-file<Cr>
+    nnoremap <silent>g\ :Leaderf git diff --with HEAD --current-file --side-by-side<Cr>
+    nnoremap <silent><M-g>\ :Leaderf git log --side-by-side --current-file<Cr>
     nnoremap <silent>\| :Leaderf git status --side-by-side<Cr>
 elseif pack#planned('diffview-plus.nvim')
     nnoremap <silent><M-g>o :DiffviewFileHistory<Cr>
     nnoremap <silent><M-g>l :.DiffviewFileHistory --follow<Cr>
-    nnoremap <silent>g\ :DiffviewFileHistory %<Cr>
+    nnoremap <silent>g\ :DiffviewOpen -- %<Cr>
+    nnoremap <silent><M-g>\ :DiffviewFileHistory %<Cr>
     nnoremap <silent>\| :DiffviewOpen<Cr>
 else
+    if pack#planned('vim-signify')
+        nnoremap <silent>\| :SignifyDiff<CR>
+    endif
+    if pack#planned('vim-fugitive')
+        nnoremap <silent>g\ :Git diff -- %<Cr>
+    endif
     if pack#planned('gv.vim')
         nnoremap <silent><M-g>o :GV<Cr>
         nnoremap <silent><M-g>l V:GV?<Cr>
         xnoremap <silent><M-g>l :GV?<Cr>
-        nnoremap <silent>g\ :GV!<Cr>
-    endif
-    if pack#planned('vim-signify')
-        function! s:signifyDiff() abort
-            SignifyDiff
-            if winnr('$') == 2
-                wincmd H
-            endif
-        endfunction
-        nnoremap <silent>\| :call <SID>signifyDiff()<CR>
+        nnoremap <silent><M-g>\ :GV!<Cr>
     endif
 endif
 " ---------------------------------
