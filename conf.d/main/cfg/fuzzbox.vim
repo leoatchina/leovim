@@ -5,7 +5,15 @@ let g:fuzzbox_dropdown = 1
 let g:fuzzbox_keymaps = {
             \ 'menu_down': ["\<C-j>", "\<Down>"],
             \ 'menu_up': ["\<C-k>", "\<Up>"],
+            \ 'preview_shift_up': ["\<C-b>"],
+            \ 'preview_shift_down': ["\<C-f>"],
             \ }
+" C-f / C-b scroll the preview a few lines, like fzf and LeaderF. fuzzbox has
+" no single-line preview scroll: 'preview_shift_*' is the finest step (3 lines),
+" 'preview_page_*' would move a whole page and 'preview_scroll_*' half a page
+" (those stay on <S-Up> / <S-Down>). The preview popup has a higher zindex than
+" the prompt, so its filter consumes C-b / C-f before the prompt cursor keys;
+" the prompt keeps <Home> for cursor-begin, and C-f was not a prompt key.
 " Extra open keys merged into fuzzbox's default actions:
 " C-x (and C-s) open in split (plugin default), C-] additionally opens in vsplit.
 let g:fuzzbox_actions = {"\<C-]>": function('fuzzbox#internal#actions#OpenFileVSplit')}

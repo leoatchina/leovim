@@ -30,6 +30,20 @@ local function jump(picker, item, action)
   end)
 end
 
+-- fzf / LeaderF style preview scrolling: C-f / C-b move the preview one line
+-- down / up. snacks' built-in preview_scroll_* actions move half a page.
+---@param picker snacks.Picker
+---@param up boolean
+local function preview_scroll(picker, up)
+  local win = picker.preview and picker.preview.win
+  if not (win and win:valid()) then
+    return
+  end
+  vim.api.nvim_win_call(win.win, function()
+    vim.cmd('normal! ' .. (up and '\25' or '\5')) -- <C-y> up, <C-e> down
+  end)
+end
+
 snacks.setup({
   bigfile = { enabled = true },
   words = { enabled = true },
@@ -64,7 +78,19 @@ snacks.setup({
         layout = { preset = "default", preview = false },
       },
     },
-    actions = { confirm = jump, jump = jump, edit = jump },
+    actions = {
+      confirm = jump,
+      jump = jump,
+      edit = jump,
+      -- one line at a time (C-f / C-b defaults above), fzf / LeaderF style;
+      -- snacks' own versions move half a page
+      preview_scroll_down = function(picker)
+        preview_scroll(picker, false)
+      end,
+      preview_scroll_up = function(picker)
+        preview_scroll(picker, true)
+      end,
+    },
     win = {
       input = {
         keys = {
