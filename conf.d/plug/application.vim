@@ -151,8 +151,8 @@ endif
 " terminal && tmux
 " --------------------------
 if g:has_terminal
-    PackAdd 'vim-floaterm', {'on': '^Floaterm.*$', 'vim': 'floaterm'}
-    PackAdd 'vim-floaterm-enhance', {'on': '^Floaterm.*$'}
+    PackAdd 'vim-floaterm', {'vim': 'floaterm'}
+    PackAdd 'vim-floaterm-enhance', {'vim': 'floaterm'}
 endif
 if v:version >= 800 && utils#has_gui() == 0
     if utils#is_unix() && $TMUX != ''
