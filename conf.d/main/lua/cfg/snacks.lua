@@ -51,7 +51,14 @@ snacks.setup({
   picker = {
     enabled = true,
     ui_select = true,
+    -- Fuzzy filtering ignores case everywhere. rg's --smart-case is hardcoded
+    -- by the grep source, and its args are appended afterwards, so -i wins.
+    matcher = { smartcase = false },
     sources = {
+      grep = { args = { "-i" } },
+      grep_buffers = { args = { "-i" } },
+      grep_word = { args = { "-i" } },
+      git_grep = { ignorecase = true },
       explorer = {
         jump = { close = true },
         layout = { preset = "default", preview = false },

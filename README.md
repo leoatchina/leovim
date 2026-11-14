@@ -28,13 +28,13 @@ Fuzzbox 通过 `pack/clone/opt/update-clone.sh` 克隆到本地 opt，再由 `in
 
 Fuzzbox 使用顶部输入、结果自上而下的布局；`Ctrl-j` 向下、`Ctrl-k` 向上，同时保留 `Ctrl-n/p` 和方向键。
 
-`cfg/fuzzbox.vim` 提供 `FuzzySearch [词]`（当前目录）、`FuzzySearchAll [词]`（`utils#get_root_dir()`）和 `FuzzySearchGit [词]`（`git#root_dir()` 下的 Git 跟踪文件）。三者分别有 `Last` 后缀命令，重用各自上次传入的词，互不覆盖。`<Tab>`、`<Leader>`、`\` 三组搜索映射分别使用上述范围，包括选区、寄存器、文件名和目录名预填；`s*`、`z*` 不变。内容行先由 rg（无 rg 时用 grep）或 git grep 枚举，再由 Fuzzbox 异步模糊筛选，不是 live grep；大仓库会读取并保留较多内容，匹配范围包含路径及正文。
+`cfg/fuzzbox.vim` 提供 `FuzzySearch [词]`（当前目录）、`FuzzySearchAll [词]`（`utils#get_root_dir()`）和 `FuzzySearchGit [词]`（`git#root_dir()` 下的 Git 跟踪文件）。三者分别有 `Last` 后缀命令，重用各自上次传入的词，互不覆盖。`<Tab>`、`<Leader>`、`\` 三组搜索映射分别使用上述范围，包括选区、寄存器、文件名和目录名预填；`s*`、`z*` 不变。内容行先由 rg（无 rg 时用 grep）或 git grep 枚举，再由 Fuzzbox 异步模糊筛选，不是 live grep；大仓库会读取并保留较多内容，匹配范围包含路径及正文。文件筛选与内容模糊筛选忽略大小写；`FuzzyGrep` 经 rg/ugrep 时同样以 `-i` 强制忽略大小写。
 
 Fuzzbox 文件入口：`<Leader>p` → `FuzzyRootFiles [词]`，使用 `utils#get_root_dir()`；`<C-p>` → `FuzzGitFiles [词]`，使用 `utils#get_vcs_dir()` 与 `git ls-files`。`\F` 支持寄存器或选区预填。
 
 Snacks 同样克隆在 `pack/clone/opt/snacks.nvim`，由 `update-clone.sh` 维护，使用 `PackAdd 'snacks.nvim'` 注册，不交给 vim-plug 下载。Neovim 0.9.4+ 在启动时执行 [`cfg/snacks.lua`](conf.d/main/lua/cfg/snacks.lua)，启用 input / picker，接管 `vim.ui.input` 和 `vim.ui.select`，替代 dressing.nvim；这部分不受 FZF / LeaderF 是否安装影响。Dropbar 不再覆盖 `vim.ui.select`。
 
-仅在 FZF、LeaderF 都未安装时，通用文件、缓冲区、历史与搜索快捷键才回退到 Snacks；已有 FZF / LeaderF 的优先级保留。无论是否安装它们，都可以通过唯一的自定义 Snacks 命令 `:SnacksPicker` 打开内置 picker 总菜单（例如诊断、LSP、撤销历史、tags 等，各自仍需相应数据或服务）。Snacks 选择器使用 `Ctrl-j/k` 上下移动，`Ctrl-]` 垂直分屏打开。文件枚举无需 fzf，内容搜索需要 rg。
+仅在 FZF、LeaderF 都未安装时，通用文件、缓冲区、历史与搜索快捷键才回退到 Snacks；已有 FZF / LeaderF 的优先级保留。无论是否安装它们，都可以通过唯一的自定义 Snacks 命令 `:SnacksPicker` 打开内置 picker 总菜单（例如诊断、LSP、撤销历史、tags 等，各自仍需相应数据或服务）。Snacks 选择器使用 `Ctrl-j/k` 上下移动，`Ctrl-]` 垂直分屏打开。文件枚举无需 fzf，内容搜索需要 rg。模糊筛选与 rg / git grep 内容搜索均忽略大小写，不会因输入大写而切换为大小写敏感。
 
 Snacks 跳转期间会临时清空 `switchbuf`，防止 `useopen` 复用即将关闭的预览浮窗；动作结束（包括报错）后恢复原值。项目 / VCS 路径使用原始 Lua 路径，支持目录名中的空格，不把 Ex 命令转义后的字符串交给 finder。
 

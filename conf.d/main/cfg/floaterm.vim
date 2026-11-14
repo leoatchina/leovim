@@ -48,3 +48,57 @@ function! floaterm#select_pos()
     endif
 endfunction
 command! FloatermOpenPos call floaterm#select_pos()
+" ------------------------------
+" repl send
+" ------------------------------
+nnoremap <M-r><M-i> <C-w><C-w>
+xnoremap <M-r><M-i> <ESC><C-w><C-w>
+tnoremap <M-r><M-i> <C-\><C-n><C-w><C-w>
+" NOTE: ! means keep in current line
+nnoremap <silent><M-r>o    :FloatermReplStart<Cr>
+nnoremap <silent><M-r><Cr> :FloatermReplSendCrOrStart!<Cr>
+" repl line send
+nnoremap <silent><M-r>n :FloatermReplSend<Cr>
+nnoremap <silent><M-r>l :FloatermReplSend!<Cr>
+xnoremap <silent><M-r>n :FloatermReplSend<Cr>
+xnoremap <silent><M-r>l :FloatermReplSend!<Cr>
+nnoremap <silent><M-r>q :FloatermReplSendExit<Cr>
+nnoremap <silent><M-r>L :FloatermReplSendClear<Cr>
+" repl block send
+xnoremap <silent><M-r><M-r>   :FloatermReplSend<Cr>
+xnoremap <silent><M-r><Space> :FloatermReplSend!<Cr>
+nnoremap <silent><M-r><M-r>   :FloatermReplSendBlock<Cr>
+nnoremap <silent><M-r><Space> :FloatermReplSendBlock!<Cr>
+" repl send above/below/all lines
+nnoremap <silent><M-r>b :FloatermReplSendFromBegin!<Cr>
+nnoremap <silent><M-r>e :FloatermReplSendToEnd!<Cr>
+nnoremap <silent><M-r>a :FloatermReplSendAll!<Cr>
+" repl send word
+nnoremap <silent><M-r>k :FloatermReplSendWord<Cr>
+xnoremap <silent><M-r>k :FloatermReplSendWord<Cr>
+" repl mark print send
+nnoremap <silent><M-r>m :FloatermReplMark<Cr>
+xnoremap <silent><M-r>m :FloatermReplMark<Cr>
+nnoremap <silent><M-r>s :FloatermReplSendMark<Cr>
+nnoremap <silent><M-r>S :FloatermReplShowMark<Cr>
+" ------------------------------
+" ai agent
+" ------------------------------
+nnoremap <M-i><M-i> <C-w><C-w>
+xnoremap <M-i><M-i> <ESC><C-w><C-w>
+tnoremap <M-i><M-i> <C-\><C-n><C-w><C-w>
+" start or cr
+nnoremap <silent><M-i>o       :FloatermAiStart<Cr>
+nnoremap <silent><M-i><Cr>    :FloatermAiStart!<Cr>
+nnoremap <silent><M-i><Space> :FloatermAiSendCr<Cr>
+" send, NOTE ! means start in curr editing buffer
+nnoremap <silent><M-i>l :FloatermAiSendLine<Cr>
+xnoremap <silent><M-i>l :FloatermAiSendLine<Cr>
+nnoremap <silent><M-i>f :FloatermAiSendFile<Cr>
+nnoremap <silent><M-i>d :FloatermAiSendDir<Cr>
+nnoremap <silent><M-i>p :FloatermAiFzfFiles<Cr>
+nnoremap <silent><M-i><M-l> :FloatermAiSendLine!<Cr>
+xnoremap <silent><M-i><M-l> :FloatermAiSendLine!<Cr>
+nnoremap <silent><M-i><M-f> :FloatermAiSendFile!<Cr>
+nnoremap <silent><M-i><M-d> :FloatermAiSendDir!<Cr>
+nnoremap <silent><M-i><M-p> :FloatermAiFzfFiles!<Cr>

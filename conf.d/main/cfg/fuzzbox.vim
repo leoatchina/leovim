@@ -13,6 +13,10 @@ let g:fuzzbox_root_patterns = copy(g:root_patterns)
 let g:fuzzbox_include_hidden = 0
 let g:fuzzbox_exclude_dir = ['.git', '.hg', '.svn', '.vscode', '.idea', '.root', '.ccls']
 let g:fuzzbox_exclude_file = ['*.swp', 'tags', '*.exe', '*.so', '*.dll', '*.pyd', '*.msi']
+" Always ignore case. The grep builder hardcodes -S (smart case); rg/ugrep
+" options are appended after it, so the later -i overrides it.
+let g:fuzzbox_grep_ripgrep_options = ['-i']
+let g:fuzzbox_grep_ugrep_options = ['-i']
 
 command! -nargs=* FuzzyRootFiles call fuzzbox#Launch('files', {'actions': g:fuzzbox_actions, 'cwd': utils#get_root_dir(), 'prompt_text': <q-args>})
 command! -nargs=* FuzzGitFiles call fuzzbox#Launch('files', {'actions': g:fuzzbox_actions, 'cwd': utils#get_vcs_dir(), 'command': 'git ls-files', 'prompt_text': <q-args>})
@@ -36,7 +40,6 @@ function! s:search(scope, ...) abort
     else
         let command = 'grep -R -I -n -e "^" .'
     endif
-    call fuzzbox#Launch('files', {
     call fuzzbox#Launch('files', {
                 \ 'actions': g:fuzzbox_actions,
                 \ 'title': 'Content Search',
