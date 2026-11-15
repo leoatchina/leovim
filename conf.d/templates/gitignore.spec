@@ -24,43 +24,44 @@ core.[0-9]*
 *.swp
 *.dll
 *.tags
-*.tar
 *.zip
 *.tags
-*.wildignore
+*.tar
 *.tar.*
 *DS_Store
+*.wildignore
 reasonix.toml
 
 # 文件夹
+.local/
+.cache/
+.root/
+.nim/
+.hg/
 build/
 dist/
 target/
 release/
 venv/
 .venv/
+.codegraph/
 # editor
 .vscode/
 .cursor/
 .devin/
 .idea/
-.local/
-.cache/
-.root/
 .svn/
 .vim/
-.nim/
-.hg/
 .vs/
 # ai agent
 .command-code/
+.deepseek/
 .vercel/
 .codex/
 .claude/
 .orca/
 .omp/
 .pi/
-.deepseek/
 # cache
 .ccls-cache/
 .ipynb_checkpoints/
