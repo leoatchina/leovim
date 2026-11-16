@@ -38,7 +38,7 @@ if g:complete_engine == 'mcm'
     call scheme#set('moonfly', 'codedark')
 elseif g:complete_engine == 'builtin'
     if has('nvim')
-        call scheme#set('solarized-osaka-vivid', 'sublime')
+        call scheme#set('carbonfox', 'hybrid')
     else
         call scheme#set('nightfly', 'codedark')
     endif
@@ -47,7 +47,7 @@ elseif g:complete_engine == 'coc'
 elseif g:complete_engine == 'cmp'
     call scheme#set('tokyonight', 'space-vim-dark')
 elseif g:complete_engine == 'blink'
-    call scheme#set('nightfox', 'hybrid')
+    call scheme#set('solarized-osaka-vivid', 'sublime')
 else
     call scheme#set('onedark', 'one')
 endif
