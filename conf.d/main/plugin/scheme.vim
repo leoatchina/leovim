@@ -35,12 +35,12 @@ let g:terminal_color_13 = ''
 let g:edge_better_performance = 1
 let g:sonokai_better_performance = 1
 if g:complete_engine == 'mcm'
-    call scheme#set('moonfly', 'codedark')
+    call scheme#set('nightfly', 'codedark')
 elseif g:complete_engine == 'builtin'
     if has('nvim')
         call scheme#set('carbonfox', 'hybrid')
     else
-        call scheme#set('nightfly', 'codedark')
+        call scheme#set('moonfly', 'codedark')
     endif
 elseif g:complete_engine == 'coc'
     call scheme#set('catppuccin', 'wombat')
