@@ -191,21 +191,3 @@ nnoremap <silent>9<Tab> :tabn9<Cr>
 nnoremap <silent>0<Tab> :tablast<Cr>
 nnoremap <silent><M-w> :tabclose!<Cr>
 nnoremap <silent><M-W> :tabonly!<Cr>
-" Map in terminal
-if g:has_terminal == 0
-    finish
-endif
-tnoremap <M-n> <C-\><C-n>gt
-tnoremap <M-p> <C-\><C-n>gT
-tnoremap <silent><M-1> <C-\><C-n>:tabn1<Cr>
-tnoremap <silent><M-2> <C-\><C-n>:tabn2<Cr>
-tnoremap <silent><M-3> <C-\><C-n>:tabn3<Cr>
-tnoremap <silent><M-4> <C-\><C-n>:tabn4<Cr>
-tnoremap <silent><M-5> <C-\><C-n>:tabn5<Cr>
-tnoremap <silent><M-6> <C-\><C-n>:tabn6<Cr>
-tnoremap <silent><M-7> <C-\><C-n>:tabn7<Cr>
-tnoremap <silent><M-8> <C-\><C-n>:tabn8<Cr>
-tnoremap <silent><M-9> <C-\><C-n>:tabn9<Cr>
-tnoremap <silent><M-0> <C-\><C-n>:tablast<Cr>
-tnoremap <silent><M-w> <C-\><C-n>:tabclose!<Cr>
-tnoremap <silent><M-W> <C-\><C-n>:tabonly!<Cr>

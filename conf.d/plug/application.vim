@@ -64,12 +64,12 @@ if pack#get('debug') && g:python_version >= 3.10
             \ && ((!has('nvim') && has('patch-8.2.4797'))
             \ || (has('nvim') && !pack#planned_lsp()))
     let vimspector_install = " ./install_gadget.py --update-gadget-config"
-    PackAdd 'puremourning/vimspector', { 'do': g:python_prog . vimspector_install, 'vim': 'vimspector' }
+    PackAdd 'puremourning/vimspector', { 'do': g:python_prog . vimspector_install, 'vim': 'vimspector' , 'deps': ['vim-floaterm', 'vim-floaterm-enhance']}
 elseif has('nvim') && pack#get('debug') || pack#planned_lsp() && pack#get('java')
     if !pack#planned_lsp()
         PackAdd 'mason-org/mason.nvim', {'lua': 'cfg.mason'}
     endif
-    PackAdd 'mfussenegger/nvim-dap', {'lua': 'cfg.dap', 'vim': 'dap'}
+    PackAdd 'mfussenegger/nvim-dap', {'lua': 'cfg.dap', 'vim': 'dap', 'deps': ['vim-floaterm', 'vim-floaterm-enhance']}
     PackAdd 'nvim-neotest/nvim-nio'
     PackAdd 'rcarriga/nvim-dap-ui', {'deps': ['nvim-dap', 'nvim-nio'], 'lua': 'cfg.dap'}
     PackAdd 'jay-babu/mason-nvim-dap.nvim', {'deps': ['nvim-dap', 'mason.nvim'], 'lua': 'cfg.dap'}
