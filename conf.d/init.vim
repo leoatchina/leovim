@@ -95,7 +95,9 @@ let g:web_filetypes = get(g:, 'web_filetypes', ['php', 'html', 'css', 'scss', 'w
 " -----------------------------------
 let g:todo_patterns = "(TODO|FIXME|WARN|ERROR|BUG)"
 let g:note_patterns = "(NOTE|XXX|HINT|ETC|HELPME|COMMENTED|NOTUSED|STEP|In\\[\\d\*\\])"
-let g:root_patterns = get(g:, 'root_patterns', [".git", ".svn", ".root", ".vim", "node_modules", "pom.xml", "build.gradle", "tsconfig.json", "Cargo.toml", "go.mod"])
+" Makefile/CMakeLists.txt deliberately excluded: they also live in subdirs
+" and get_root_dir walks upward, so the nearest ancestor wins wrongly
+let g:root_patterns = get(g:, 'root_patterns', [".git", ".svn", ".hg", ".bzr", ".root", ".vim", ".idea", ".vscode", "node_modules", "package.json", "pom.xml", "build.gradle", "tsconfig.json", "pyproject.toml", "setup.py", "requirements.txt", "Cargo.toml", "go.mod"])
 " --------------------------
 " init directories
 " --------------------------
