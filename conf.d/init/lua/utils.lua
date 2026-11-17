@@ -15,10 +15,11 @@ for _, km in ipairs({
   pcall(vim.keymap.del, km[1], km[2])
 end
 
--- Silence deprecation notices; set g:leovim_show_deprecate=1 to debug upgrades
--- if vim.g.leovim_disable_deprecate or vim.g.leovim_disable_deprecate > 0 then
---   vim.deprecate = function() end
--- end
+-- Silence deprecation notices when g:leovim_disable_deprecate is true or > 0;
+-- both forms covered: boolean and number (0 still means "show")
+if vim.g.leovim_disable_deprecate == true or (vim.g.leovim_disable_deprecate or 0) > 0 then
+  vim.deprecate = function() end
+end
 
 function _G.inspect(item)
   vim.print(item)
