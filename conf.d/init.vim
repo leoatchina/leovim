@@ -30,8 +30,13 @@ endif
 " --------------------------
 " set dirs
 " --------------------------
-let $LEOVIM_DIR = expand('~/.leovim')
-let $LEOVIMD_DIR = expand("~/.leovim.d")
+if empty($LEOVIM_DIR)
+    " derive from <sfile> so the tree stays relocatable; resolve() handles symlinked entrypoints
+    let $LEOVIM_DIR = fnamemodify(resolve(expand('<sfile>:p')), ':h:h')
+endif
+if empty($LEOVIMD_DIR)
+    let $LEOVIMD_DIR = expand('~/.leovim.d')
+endif
 let $PACK_DIR = expand($LEOVIM_DIR . '/pack')
 " settings and plugins dirs
 let $CONF_D_DIR = expand($LEOVIM_DIR . '/conf.d')
@@ -48,11 +53,16 @@ let $CLONE_OPT_DIR = expand($PACK_DIR . '/clone/opt')
 " set rtp && pack path
 " --------------------------
 if exists(':packadd')
-    set packpath^=$LEOVIM_DIR
-    set packpath^=$CONF_D_DIR
+    " dedup on re-source, escape for paths containing spaces
+    execute 'set packpath-=' . fnameescape($LEOVIM_DIR)
+    execute 'set packpath^=' . fnameescape($LEOVIM_DIR)
+    execute 'set packpath-=' . fnameescape($CONF_D_DIR)
+    execute 'set packpath^=' . fnameescape($CONF_D_DIR)
 endif
-set rtp^=$PACK_DIR
-set rtp^=$INIT_DIR
+execute 'set rtp-=' . fnameescape($PACK_DIR)
+execute 'set rtp^=' . fnameescape($PACK_DIR)
+execute 'set rtp-=' . fnameescape($INIT_DIR)
+execute 'set rtp^=' . fnameescape($INIT_DIR)
 " --------------------------
 " gui_running && OS
 " --------------------------
@@ -108,14 +118,14 @@ for [settingname, dirname] in items(dir_list)
         try
             silent! call mkdir(dir, "p")
         catch
-            echo "Unable to create it. Try mkdir -p " . dir
+            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . dir | echohl None
             continue
         endtry
     endif
     exec "set " . settingname . "=" . fnameescape(dir)
 endfor
 if has('nvim')
-    set shadafile=$HOME/.vim/shada.main
+    execute 'set shadafile=' . fnameescape($HOME . '/.vim/shada.main')
     lua require('utils')
 endif
 " -----------------------------------
@@ -157,7 +167,10 @@ nnoremap <expr>j (v:count > 1 ? "m'" . v:count : '') . 'gj'
 " bs tab
 nnoremap <Bs> :set nohlsearch! nohlsearch?<Cr>
 nnoremap <Cr> <C-i>
-autocmd CmdwinEnter * nnoremap <buffer><Cr> <Cr>
+augroup leovim_init
+    autocmd!
+    autocmd CmdwinEnter * nnoremap <buffer><Cr> <Cr>
+augroup END
 nnoremap gb 2g;I
 " case change && Z map
 nnoremap ZU m1gUiw`1
@@ -192,93 +205,32 @@ nnoremap <silent>d<space> :call utils#trim_whitespace()<Cr>
 " open_in_other_editor
 " ------------------------
 if has('nvim')
-    function! s:open_in_other()
-        if utils#is_vscode()
-            let opener = get(g:, 'open_neovim', '')
-            let target = printf('+%d %s', line('.'), shellescape(utils#abs_path()))
-        else
-            let opener = get(g:, 'open_editor', 'code')
-            let target = printf('--goto %s', shellescape(printf('%s:%d:%d', utils#abs_path(), line('.'), col('.'))))
-        endif
-        if !executable(opener)
-            if utils#is_vscode()
-                echoe 'g:open_neovim is not set or not executable.'
-            else
-                echoe 'g:open_editor is not executable: ' . opener
-            endif
-            return
-        endif
-        silent! execute '!' . opener . ' ' . target
-    endfunction
-    command! OpenInOther call s:open_in_other()
+    command! OpenInOther call utils#open_in_other()
     nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
 endif
 " ------------------------
 " open url/file under cursor
 " ------------------------
-function! s:get_cursor_pos(text, col)
-    let cursor = a:col - 1
-    let start = 0
-    while 1
-        let m = matchlist(a:text, '\v(\f+)%([#:](\d+))?%(:(\d+))?', start)
-        if empty(m)
-            break
-        endif
-        let begin = match(a:text, '\v(\f+)%([#:](\d+))?%(:(\d+))?', start)
-        if begin <= cursor && cursor < begin + strlen(m[0])
-            return [m[1], m[2], m[3]]
-        endif
-        let start = begin + 1
-    endwhile
-    return []
-endfunction
-function! s:open_link_in_editor(text, col)
-    let l:url = textobj#uri#open_uri()
-    redraw!
-    if exists('l:url') && len(l:url)
-        echom 'Opening "' . l:url . '"'
-        return
-    elseif a:text == ''
-        echom "No file under cursor"
-        return
-    endif
-    let editor = get(g:, 'open_editor', 'code')
-    if !executable(editor)
-        echom "Neither URL nor file found, and no editor executable"
-        return
-    endif
-    let location = s:get_cursor_pos(a:text, a:col)
-    if empty(location) || !filereadable(location[0])
-        echo "Neither URL nor file path under cursor."
-        return
-    endif
-    let target = location[0]
-    if location[1] != ''
-        let target .= ':' . str2nr(location[1])
-        if location[2] != ''
-            let target .= ':' . str2nr(location[2])
-        endif
-    endif
-    execute '!' . shellescape(editor) . ' --goto ' . shellescape(target)
-endfunction
-command! OpenLink call s:open_link_in_editor(getline("."), col("."))
+command! OpenLink call utils#open_link(getline("."), col("."))
 nnoremap <silent>gx :OpenLink<cr>
 " -----------------------------------------------------------
 " start pack install
 " -----------------------------------------------------------
-if filereadable(expand("~/.vimrc.opt"))
-    source $HOME/.vimrc.opt
+let s:vimrc_opt = expand('~/.vimrc.opt')
+if filereadable(s:vimrc_opt)
+    execute 'source ' . fnameescape(s:vimrc_opt)
 endif
-call pack#begin(utils#expand("$LEOVIMD_DIR/pack/add/opt"))
+call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
 " different for vscode and main config
 if utils#is_vscode()
-    source $INIT_DIR/vscode.vim
+    execute 'source ' . fnameescape($INIT_DIR . '/vscode.vim')
 else
-    source $MAIN_DIR/main.vim
+    execute 'source ' . fnameescape($MAIN_DIR . '/main.vim')
 endif
 " addtional vim config
-if filereadable(utils#expand("~/.leovim.d/after.vim"))
-    source ~/.leovim.d/after.vim
+let s:after_vim = expand('$LEOVIMD_DIR/after.vim')
+if filereadable(s:after_vim)
+    execute 'source ' . fnameescape(s:after_vim)
 endif
 call pack#end()
 let g:leovim_loaded = 1

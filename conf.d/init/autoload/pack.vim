@@ -339,7 +339,7 @@ function! s:source_vim_group(group) abort
         endfor
 
         " 3. 才source，当然只source一次
-        let file = utils#expand('$CFG_DIR/' . a:group . '.vim')
+        let file = expand('$CFG_DIR/' . a:group . '.vim')
         if filereadable(file)
             let s:vim_sourced[a:group] = 1
             execute 'source ' . fnameescape(file)
@@ -641,8 +641,9 @@ function! pack#begin(plugin_home) abort
     nnoremap <silent><Tab>i :PlugInstall<Cr>
     command! PackCommands call FzfCallCommands('PackCommands', 'Pack', 'Plug')
     nnoremap <silent><Tab>: :PackCommands<Cr>
-    if filereadable(utils#expand("~/.leovim.d/pack.vim"))
-        source ~/.leovim.d/pack.vim
+    let s:pack_vim = expand('$LEOVIMD_DIR/pack.vim')
+    if filereadable(s:pack_vim)
+        execute 'source ' . fnameescape(s:pack_vim)
     endif
 endfunction
 
@@ -696,9 +697,9 @@ function! pack#end() abort
 endfunction
 
 function! pack#update() abort
-    let vimrc_opt = utils#expand('~/.vimrc.opt')
+    let vimrc_opt = expand('~/.vimrc.opt')
     if filereadable(vimrc_opt)
-        execute 'source ' . vimrc_opt
+        execute 'source ' . fnameescape(vimrc_opt)
     endif
     PlugUpdate
 endfunction

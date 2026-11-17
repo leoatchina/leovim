@@ -528,3 +528,87 @@ function! utils#choose_one(lst, ...) abort
     endif
     return ""
 endfunction
+" ----------------------------------------
+" External editor / URI open
+" ----------------------------------------
+" raw abs path for shell quoting; unlike utils#abs_path() it is NOT
+" fnameescape'd, so shellescape() stays the single escape layer
+function! s:raw_abs_path() abort
+    return substitute(expand('%:p'), '^vscode-remote://[^/]\+/%2B[^/]\+', '', '')
+endfunction
+
+function! utils#open_in_other() abort
+    if utils#is_vscode()
+        let opener = get(g:, 'open_neovim', '')
+        let target = printf('+%d %s', line('.'), shellescape(s:raw_abs_path()))
+    else
+        let opener = get(g:, 'open_editor', 'code')
+        let target = printf('--goto %s', shellescape(printf('%s:%d:%d', s:raw_abs_path(), line('.'), col('.'))))
+    endif
+    if !executable(opener)
+        if utils#is_vscode()
+            echoe 'g:open_neovim is not set or not executable.'
+        else
+            echoe 'g:open_editor is not executable: ' . opener
+        endif
+        return
+    endif
+    silent! execute '!' . opener . ' ' . target
+endfunction
+
+function! s:get_cursor_pos(text, col) abort
+    let cursor = a:col - 1
+    let start = 0
+    while 1
+        let m = matchlist(a:text, '\v(\f+)%([#:](\d+))?%(:(\d+))?', start)
+        if empty(m)
+            break
+        endif
+        let begin = match(a:text, '\v(\f+)%([#:](\d+))?%(:(\d+))?', start)
+        if begin <= cursor && cursor < begin + strlen(m[0])
+            " A trailing :line[:col] / #line may be swallowed into the filename
+            " (':' is in win32 isfname, '#' in unix isfname); split it back off
+            if m[2] ==# ''
+                let tail = matchlist(m[1], '\v^(.{-})%([#:](\d+))%(:(\d+))?$')
+                if !empty(tail[1])
+                    let m[1] = tail[1]
+                    let m[2] = tail[2]
+                    let m[3] = tail[3]
+                endif
+            endif
+            return [m[1], m[2], m[3]]
+        endif
+        let start = begin + 1
+    endwhile
+    return []
+endfunction
+
+function! utils#open_link(text, col) abort
+    let l:url = textobj#uri#open_uri()
+    redraw!
+    if exists('l:url') && len(l:url)
+        echom 'Opening "' . l:url . '"'
+        return
+    elseif a:text == ''
+        echom "No file under cursor"
+        return
+    endif
+    let editor = get(g:, 'open_editor', 'code')
+    if !executable(editor)
+        echom "Neither URL nor file found, and no editor executable"
+        return
+    endif
+    let location = s:get_cursor_pos(a:text, a:col)
+    if empty(location) || !filereadable(location[0])
+        echo "Neither URL nor file path under cursor."
+        return
+    endif
+    let target = location[0]
+    if location[1] != ''
+        let target .= ':' . str2nr(location[1])
+        if location[2] != ''
+            let target .= ':' . str2nr(location[2])
+        endif
+    endif
+    execute '!' . shellescape(editor) . ' --goto ' . shellescape(target)
+endfunction

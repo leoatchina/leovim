@@ -1,14 +1,24 @@
 local fn = vim.fn
 local utils = {}
 
-vim.keymap.del({ "n" }, "gcc")
-vim.keymap.del({ "n", "x", "o" }, "gc")
-vim.keymap.del({ "n" }, "grr")
-vim.keymap.del({ "n" }, "grt")
-vim.keymap.del({ "n" }, "grn")
-vim.keymap.del({ "n" }, "gri")
-vim.keymap.del({ "n", "x"}, "gra")
-vim.deprecate = function() end
+-- Remove bundled default mappings; pcall guards in case they were already
+-- deleted by an earlier source or a different Neovim version.
+for _, km in ipairs({
+  { { "n" }, "gcc" },
+  { { "n", "x", "o" }, "gc" },
+  { { "n" }, "grr" },
+  { { "n" }, "grt" },
+  { { "n" }, "grn" },
+  { { "n" }, "gri" },
+  { { "n", "x" }, "gra" },
+}) do
+  pcall(vim.keymap.del, km[1], km[2])
+end
+
+-- Silence deprecation notices; set g:leovim_show_deprecate=1 to debug upgrades
+-- if vim.g.leovim_disable_deprecate or vim.g.leovim_disable_deprecate > 0 then
+--   vim.deprecate = function() end
+-- end
 
 function _G.inspect(item)
   vim.print(item)
@@ -98,28 +108,5 @@ function utils.installed_coc()
   return fn['pack#installed_coc']() > 0
 end
 
-
-vim.ui.select = function(items, opts, on_choice)
-  vim.validate({
-    items = { items, 'table', false },
-    on_choice = { on_choice, 'function', false },
-  })
-  opts = opts or {}
-  local choices = { opts.prompt or 'Select one of:' }
-  local format_item = opts.format_item or tostring
-  for i, item in ipairs(items) do
-    table.insert(choices, string.format('%d: %s', i, format_item(item)))
-  end
-  local ok, choice = pcall(vim.fn.inputlist, choices)
-  if ok then
-    if choice < 1 or choice > #items then
-      on_choice(nil, nil)
-    else
-      on_choice(items[choice], choice)
-    end
-  else
-    vim.api.nvim_feedkeys("\n", "n", true)
-  end
-end
 
 return utils
