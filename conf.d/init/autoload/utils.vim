@@ -184,6 +184,14 @@ function! utils#expand(path, ...) abort
     endif
 endfunction
 
+" raw expanded path for filereadable/isdirectory/bufnr/function args;
+" optional 2nd arg normalizes '\' -> '/' (win32). No escaping applied:
+" utils#path = data, utils#expand = command-string ingredient
+function! utils#path(path, ...) abort
+    let p = expand(a:path)
+    return a:0 && a:1 ? substitute(p, '\\', '/', 'g') : p
+endfunction
+
 function! utils#string_to_float(str, ...) abort
     let str = a:str
     if a:0 == 0

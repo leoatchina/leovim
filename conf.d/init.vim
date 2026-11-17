@@ -156,8 +156,8 @@ xnoremap ; <Nop>
 nnoremap , <Nop>
 xnoremap , <Nop>
 " enhanced remap
-xmap >> >gv
-xmap << <gv
+xnoremap >> >gv
+xnoremap << <gv
 " F1 as keymap help (g?)
 nmap <F1> g?
 nnoremap <silent>gj j

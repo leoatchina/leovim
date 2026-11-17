@@ -46,14 +46,14 @@ elseif pack#installed_fzf()
         let l:l = matchlist(a:val, '\(>\?\)\s*\(\d*\)\s*\(\d*\)\s*\(\d*\) \?\(.*\)')
         let [l:mark, l:jump, l:line, l:col, l:content] = l:l[1:5]
         if empty(utils#trim(l:mark)) | let l:mark = '-' | endif
-        if filereadable(utils#expand(fnameescape(l:content)))
-            let l:file_name = utils#expand(l:content)
+        if filereadable(utils#path(l:content))
+            let l:file_name = utils#path(l:content)
             let l:bn = bufnr(l:file_name)
             if l:bn > -1 && buflisted(l:bn) > 0
                 let l:content = getbufline(l:bn, l:line)
                 let l:content = empty(l:content) ? "" : l:content[0]
             else
-                let l:content = system("sed -n " . l:line . "p " . l:file_name)
+                let l:content = system("sed -n " . l:line . "p " . shellescape(l:file_name))
             endif
         elseif empty(utils#trim(l:content))
             if empty(utils#trim(l:line))
