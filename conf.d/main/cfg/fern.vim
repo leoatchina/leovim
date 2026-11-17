@@ -1,6 +1,8 @@
 " fern_open
 augroup leovim_fern
     autocmd!
+    autocmd BufEnter,FileType * if &filetype ==# 'fern' | setlocal nowinfixwidth | execute 'vertical resize ' . get(g:, 'sidebar_width', 36) | endif
+    autocmd FileType fern,startify call glyph_palette#apply()
 augroup END
 function! FernOpen(type, ...) abort
     if !get(a:, 1, 0) && exists(':SymbolTreeClose') == 2
@@ -27,9 +29,6 @@ command! FernSideGetRoot call FernOpen('getroot')
 nnoremap <silent><leader>fl :FernSideLCD<Cr>
 nnoremap <silent><leader>fg :FernSideGitRoot<Cr>
 nnoremap <silent><leader>fr :FernSideGetRoot<Cr>
-augroup leovim_fern
-    autocmd FileType fern,startify call glyph_palette#apply()
-augroup END
 " ---------------
 " fzf
 " ---------------

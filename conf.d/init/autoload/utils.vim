@@ -395,38 +395,47 @@ function! utils#mode() abort
     endif
     return m
 endfunction
-" ----------------------------------------
-" AutoClose
-" ----------------------------------------
 function! utils#is_popup()
     return exists('*win_gettype') && win_gettype() ==# 'popup'
 endfunction
+" ----------------------------------------
+" AutoClose
+" ----------------------------------------
 let s:autoclose_ft_buf = [
             \ 'netrw', 'tagbar', 'vista', 'vista_kind',
+            \ 'fern', 'nvimtree', 'aerial',
             \ 'qf', 'loclist', 'rg', 'outline', 'nofile',
             \ 'leaderf', 'fzf', 'help', 'man',
             \ 'git', 'gitcommit', 'fugitive', 'fugtiveblame', 'diff',
             \ 'vimspector', 'vimspectorprompt',
             \ 'terminal', 'floaterm', 'undotree', 'dropbar', 'dropbar_preview',
             \ ]
+function! s:is_autoclose_window(nr) abort
+    let ft = tolower(getbufvar(winbufnr(a:nr), '&ft'))
+    let bt = tolower(getbufvar(winbufnr(a:nr), '&bt'))
+    return index(s:autoclose_ft_buf, ft) >= 0 || index(s:autoclose_ft_buf, bt) >= 0
+endfunction
 function! s:autoclose(check_last_win) abort
     if utils#is_popup()
         return 0
     endif
-    let ft = tolower(getbufvar(winbufnr(winnr()), '&ft'))
-    let bt = tolower(getbufvar(winbufnr(winnr()), '&bt'))
+    let nr = winnr()
+    let ft = tolower(getbufvar(winbufnr(nr), '&ft'))
+    let bt = tolower(getbufvar(winbufnr(nr), '&bt'))
     if a:check_last_win == 0
-        return ft == '' || index(s:autoclose_ft_buf, ft) >= 0 || index(s:autoclose_ft_buf, bt) >= 0
-    elseif winnr("$") <= 1 && a:check_last_win > 0
-        return index(s:autoclose_ft_buf, ft) >= 0 || index(s:autoclose_ft_buf, bt) >= 0
+        return ft == '' || s:is_autoclose_window(nr)
+    elseif winnr("$") == 2
+        return s:is_autoclose_window(1) && s:is_autoclose_window(2)
+    elseif winnr("$") <= 1
+        return s:is_autoclose_window(nr)
     else
         return 0
     endif
 endfunction
-function! utils#is_ignored() abort
+function! utils#is_autoclose_buffer() abort
     return s:autoclose(0)
 endfunction
-function! utils#autoclose_lastwin() abort
+function! utils#should_autoclose() abort
     return s:autoclose(1)
 endfunction
 " ----------------------------------------

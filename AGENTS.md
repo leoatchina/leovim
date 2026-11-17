@@ -1,6 +1,7 @@
 # 规则
 - conf.d/init.vim是通用入口
-- 脚本不要过多插入空行，可以适当插入分隔线。markdown文档可以适当插入空行
+- 修改脚本不要过多插入空行，可以适当插入分隔线。markdown文档可以适当插入空行
+- linux/macos下的用 ~/.local/bin/ni.sh里 对应的 nvim 进行测试
 - conf.d/main/autoload/plug.vim 是vim-plug的插件管理器，conf.d/init/autoload/pack.vim和conf.d/main/lua/pack.lua是基于这个文件的增强 ，plug.vim不得修改
 - conf.d/main/cfg 里是vim单项配置，conf.d/main/plugin里的配置能使用里面的内容，不能反过来
 - 在vim脚本里除非能一行写入lua 命令，不要写lua 嵌入脚本

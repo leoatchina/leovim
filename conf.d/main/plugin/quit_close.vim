@@ -1,10 +1,14 @@
-" Skip in VSCode environment
 if utils#is_vscode()
     finish
 endif
+function! s:autoclose_on_win_enter(timer) abort
+    if utils#should_autoclose()
+        silent! q!
+    endif
+endfunction
 augroup leovim_quit_close
     autocmd!
-    autocmd BufWinEnter,BufEnter * if utils#autoclose_lastwin() | q! | endif
+    autocmd WinEnter * call timer_start(0, function('s:autoclose_on_win_enter'))
 augroup END
 " -------------------------
 " confirm quit
@@ -58,7 +62,7 @@ function! s:confirm_quit(type) abort
         endif
         return
     " 空文件或被忽略的文件直接退出
-    elseif (&ft == '' || utils#path('%') == '' || utils#is_ignored()) && a:type == 0
+    elseif (&ft == '' || utils#path('%') == '' || utils#is_autoclose_buffer()) && a:type == 0
         q!
         return
     endif

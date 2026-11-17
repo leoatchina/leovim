@@ -51,7 +51,7 @@ function! git#lcd_and_update() abort
     if bufname('%') ==# '' || &buftype !=# ''
         return
     endif
-    if utils#is_ignored() || tolower(getbufvar(winbufnr(winnr()), '&ft')) =~ 'fern' || utils#is_popup()
+    if utils#is_autoclose_buffer() || tolower(getbufvar(winbufnr(winnr()), '&ft')) =~ 'fern' || utils#is_popup()
         return
     endif
     let l:cur_dir = utils#abs_dir()

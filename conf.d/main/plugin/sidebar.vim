@@ -10,6 +10,9 @@ augroup END
 
 let g:sidebars = {}
 let g:sidebar_width = get(g:, 'sidebar_width', 36)
+let g:vista_sidebar_width = g:sidebar_width
+let g:tagbar_width = g:sidebar_width
+let g:netrw_winsize = g:sidebar_width
 " Match a filetype pattern, or an exact buffer name.
 function! s:check_buf_ft(name, nr) abort
     return getwinvar(a:nr, '&filetype') =~# a:name || bufname(winbufnr(a:nr)) ==# a:name
@@ -38,30 +41,7 @@ endfunction
 function! s:check_symbols(nr) abort
     return s:check_buf_ft('vista', a:nr) || (pack#installed('aerial.nvim') && s:check_buf_ft('^aerial$', a:nr))
 endfunction
-function! s:resize_vista(tab, timer) abort
-    let tree = {}
-    let symbols = {}
-    for win in getwininfo()
-        if win.tabnr != a:tab
-            continue
-        endif
-        if s:check_buf_ft('^\%(fern\|NvimTree\)$', win.winid)
-            let tree = win
-        elseif s:check_buf_ft('vista', win.winid)
-            let symbols = win
-        endif
-    endfor
-    if !empty(tree) && !empty(symbols) && tree.wincol == symbols.wincol
-        let height = max([1, (tree.height + symbols.height) * 4 / 10])
-        call win_execute(tree.winid, 'resize ' . height)
-    endif
-endfunction
-function! s:resize_sidebar_width(winid, timer) abort
-    call win_execute(a:winid, 'vertical resize ' . get(g:, 'sidebar_width', 36))
-endfunction
-    autocmd FileType vista,aerial,tagbar,fern,NvimTree,netrw call timer_start(0, function('s:resize_sidebar_width', [win_getid()]))
-    autocmd FileType vista* call timer_start(0, function('s:resize_vista', [tabpagenr()]))
-augroup END
+
 if pack#installed('vista.vim') && g:ctags_type =~ 'Universal'
     function! s:check_vista_kind(nr) abort
         return s:check_buf_ft('vista', a:nr)
@@ -79,7 +59,6 @@ if (pack#installed('vista.vim') || pack#installed('aerial.nvim')) && pack#instal
         let code_win = win_getid()
         lua pcall(require, 'cfg.nvimtree')
         lua pcall(function() require('nvim-tree.api').tree.open({ focus = false }) end)
-        call win_gotoid(code_win)
         call s:open_symbols()
         call win_gotoid(code_win)
     endfunction
@@ -103,7 +82,6 @@ elseif (pack#installed('vista.vim') || pack#installed('aerial.nvim')) && pack#pl
         let code_win = win_getid()
         let width = get(g:, 'sidebar_width', 36)
         execute printf('Fern . -drawer -stay -width=%d', width)
-        call win_gotoid(code_win)
         call s:open_symbols()
         call win_gotoid(code_win)
     endfunction
@@ -249,7 +227,7 @@ else
     let g:netrw_nogx = 1
     let g:netrw_altv = 0
     let g:netrw_banner = 0
-    let g:netrw_winsize = 16
+    let g:netrw_winsize = g:sidebar_width
     let g:netrw_liststyle = 3
     let g:netrw_browse_split = 4
     " functions

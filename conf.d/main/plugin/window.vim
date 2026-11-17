@@ -185,7 +185,7 @@ if has('patch-8.0.1129') && !has('nvim')
         if !a:open
             return
         endif
-        if utils#is_ignored() || &ft =~# 'fern' || &bt ==# 'nofile'
+        if utils#is_autoclose_buffer() || &ft =~# 'fern' || &bt ==# 'nofile'
             return
         else
             let fname = expand('%:t')
