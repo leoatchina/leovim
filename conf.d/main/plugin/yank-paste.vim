@@ -241,8 +241,7 @@ endfor
 " ------------------------
 " yank to p regsiter
 " ------------------------
-augroup YankToPRegister
-  autocmd!
+augroup leovim_yank_paste
   autocmd TextYankPost *
         \ if get(v:event, 'operator', '') ==# 'y'
         \ && get(v:event, 'regname', '') ==# ''
@@ -261,7 +260,6 @@ endif
 onoremap <M-I> :set paste<CR>
 nnoremap <M-I> :set paste<Cr>
 xnoremap <M-I> :set paste<Cr>
-augroup AutoPasteMode
-    autocmd!
+augroup leovim_yank_paste
     autocmd InsertLeave,CmdlineLeave * set nopaste
 augroup END

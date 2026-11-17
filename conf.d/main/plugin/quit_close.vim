@@ -2,7 +2,7 @@
 if utils#is_vscode()
     finish
 endif
-augroup AutoClose
+augroup leovim_quit_close
     autocmd!
     autocmd BufWinEnter,BufEnter * if utils#autoclose_lastwin() | q! | endif
 augroup END
@@ -92,8 +92,7 @@ command! Quit call s:confirm_quit('direct')
 nnoremap <silent><leader>q :Quit<Cr>
 " NOTE：FileInsertFix
 if has('nvim')
-    augroup FileInsertFix
-        autocmd!
+    augroup leovim_quit_close
         autocmd FileType fzf autocmd TermClose <buffer> call feedkeys("\<C-\>\<C-n>", 'n')
         autocmd FileType leaderf,fzf autocmd WinClosed <buffer> call timer_start(1, {-> execute('stopinsert')})
     augroup END

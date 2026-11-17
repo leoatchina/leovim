@@ -528,7 +528,7 @@ function! s:prepare_on() abort
             endif
         endfor
     endif
-    augroup PackHooks
+    augroup leovim_pack_hooks
         autocmd!
         autocmd CmdUndefined * call pack#on_cmd(expand('<amatch>'))
 
@@ -623,10 +623,10 @@ function! pack#begin(plugin_home) abort
     endfor
     let g:plugs = {}
     let g:plug_threads = get(g:, 'plug_threads', 16)
-    augroup PackHooks
+    augroup leovim_pack_hooks
         autocmd!
     augroup END
-    augroup PackVimFor
+    augroup leovim_pack_vim_for
         autocmd!
     augroup END
     execute 'set rtp^=' . fnameescape($MAIN_DIR)
@@ -659,7 +659,7 @@ function! pack#end() abort
             let g:plugs[name].on = []
         endif
     endfor
-    augroup PackVimFor
+    augroup leovim_pack_vim_for
         autocmd!
         for [name, spec] in items(g:pack_specs)
             if has_key(spec, 'vim') && has_key(g:plugs, name) && has_key(g:plugs[name], 'for')

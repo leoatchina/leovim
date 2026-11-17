@@ -1,3 +1,7 @@
+augroup leovim_builtin
+    autocmd!
+augroup END
+
 set autocomplete
 set completeopt=popup,menuone,noselect
 " ============================================================
@@ -44,8 +48,7 @@ function! s:DotOmni() abort
     endif
 endfunction
 
-augroup DotOmni
-    autocmd!
+augroup leovim_builtin
     autocmd TextChangedI *.py,*.lua,*.vim,*.sh,*.bash,*.zsh,*.rb,*.pl,*.c,*.h,*.cpp,*.hpp,*.cc,*.hh,*.html,*.htm,*.xhtml,*.xml,*.css,*.js,*.ts,*.json,*.sql,*.tex call <SID>DotOmni()
 augroup END
 

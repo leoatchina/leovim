@@ -6,6 +6,10 @@ let g:R_exe = empty(s:R_cmd) ? '' : utils#path(exepath(s:R_cmd))
 if has('nvim') && pack#get('jupynium') && g:python_version > 3.07
     PackAdd 'kiyoon/jupynium.nvim', {'do': get(g:, 'jupynium_install', 'pip3 install --user .'), 'lua': 'cfg.jupynium', 'vim': 'jupynium'}
 endif
+augroup leovim_languages
+    autocmd!
+augroup END
+
 if has('nvim') && pack#get('r') && executable(g:R_exe)
     PackAdd 'R-nvim/R.nvim', {'for': ['r', 'rmd'], 'lua': 'cfg.rnvim'}
 endif
@@ -101,8 +105,7 @@ endif
 if has('nvim')
     let g:lazyload_render_markdown_config = {'file_types': ['markdown', 'vimwiki']}
     PackAdd 'MeanderingProgrammer/render-markdown.nvim', {'for': ['markdown', 'vimwiki']}
-    augroup LeoRenderMarkdown
-        autocmd!
+    augroup leovim_languages
         " Reattach the first buffer using only the renderer's own FileType hook.
         autocmd User render-markdown.nvim ++once lua
                     \ require('render-markdown').setup(vim.g.lazyload_render_markdown_config);

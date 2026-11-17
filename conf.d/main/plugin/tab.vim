@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_tab
+    autocmd!
+augroup END
+
 " ------------------------
 " tab control
 " ------------------------
@@ -100,8 +104,7 @@ function! tab#neat_tabline()
 endfunction
 set tabline=%!tab#neat_tabline()
 " Re-apply the tabline after a colorscheme change
-augroup TablineColorschemeFix
-    autocmd!
+augroup leovim_tab
     autocmd ColorScheme * set tabline=%!tab#neat_tabline()
 augroup END
 " ---------------------------------
@@ -157,8 +160,7 @@ if exists('&showtabpanel')
     endfunc
     set tabpanel=%!tab#neat_tabpanel_text()
     " Update tabpanel width when tabs change
-    augroup TabPanelWidthUpdate
-        autocmd!
+    augroup leovim_tab
         autocmd TabNew,TabEnter,TabLeave * if tabpagenr('$') > 9 && &columns > &lines * 3 | set showtabpanel=1 showtabline=0 | call tab#update_tabpanel_width() | else | set showtabpanel=0 showtabline=1 | endif
     augroup END
 endif

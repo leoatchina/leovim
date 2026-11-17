@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_window
+    autocmd!
+augroup END
+
 " open in vsplit/split
 nnoremap <Tab>] :vsplit<Space>
 nnoremap <Tab>[ :split<Space>
@@ -212,8 +216,7 @@ if has('patch-8.0.1129') && !has('nvim')
     endfunction
     command! OpenWinBar call s:toggle_winbar(1)
     command! CloseWinBar call s:toggle_winbar(0)
-    augroup WindowBarGroup
-        autocmd!
+    augroup leovim_window
         autocmd WinNew,WinEnter,TabNew,TabEnter,BufReadPost,CursorHold * OpenWinBar
         autocmd WinClosed,WinLeave,TabClosed,TabLeave,BufLeave * CloseWinBar
     augroup END

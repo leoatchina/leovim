@@ -125,8 +125,7 @@ if !utils#is_vscode()
     set relativenumber
     nnoremap <leader>n :set relativenumber! relativenumber? \| set number<Cr>
     nnoremap <leader>N :set norelativenumber \| set nonu! nonu?<Cr>
-    augroup numbertoggle
-        autocmd!
+    augroup leovim_set
         autocmd BufEnter,FocusGained,InsertLeave,WinEnter * if &nu && mode() != "i" | set rnu | endif
         autocmd BufLeave,FocusLost,InsertEnter,WinLeave   * if &nu | set nornu | endif
         if exists(':tnoremap')
@@ -151,19 +150,17 @@ function! s:specialtodo_highlight() abort
                 \ matchadd('Todo', '\v\W\zs' . g:note_patterns . '(\(.{-}\))?:?', -2)
                 \ ]
 endfunction
-augroup SPECIALSTINGS
-    autocmd!
+augroup leovim_set
     autocmd Syntax * call s:specialtodo_highlight()
 augroup END
 " -----------------------------------
 " not automatical add comments when o/O
 " -----------------------------------
-augroup NoAddComment
-    autocmd!
+augroup leovim_set
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 augroup END
 " trim
-augroup TripSpaces
+augroup leovim_set
     autocmd FileType vim,c,cpp,java,go,php,javascript,typescript,python,rust,twig,xml,yml,perl,sql,r,conf,lua
                 \ autocmd! BufWritePre <buffer> :call utils#trim_whitespace()
 augroup END

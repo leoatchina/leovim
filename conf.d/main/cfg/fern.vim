@@ -1,4 +1,8 @@
 " fern_open
+augroup leovim_fern
+    autocmd!
+augroup END
+
 function! FernOpen(type, ...) abort
     if !get(a:, 1, 0) && exists(':SymbolTreeClose') == 2
         silent! SymbolTreeClose
@@ -24,8 +28,7 @@ command! FernSideGetRoot call FernOpen('getroot')
 nnoremap <silent><leader>fl :FernSideLCD<Cr>
 nnoremap <silent><leader>fg :FernSideGitRoot<Cr>
 nnoremap <silent><leader>fr :FernSideGetRoot<Cr>
-augroup my-glyph-palette
-    autocmd!
+augroup leovim_fern
     autocmd FileType fern,startify call glyph_palette#apply()
 augroup END
 " ---------------

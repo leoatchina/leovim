@@ -19,7 +19,7 @@ endif
 " ----------------------------------------------------------------------
 " git related functions
 " ----------------------------------------------------------------------
-augroup LcdAndGitUpdate
+augroup leovim_git
     au!
     autocmd BufEnter * call git#lcd_and_update()
 augroup END
@@ -130,8 +130,7 @@ if pack#planned('gv.vim')
     nnoremap <M-g><M-g> :GV
     xnoremap <M-g><M-g> :GV
 endif
-augroup LeoGitLogFix
-    autocmd!
+augroup leovim_git
     if pack#planned('vim-git-diffview')
         autocmd FileType git,fugitiveblame,GV command! -nargs=? GitDiffView call <SID>gdv_start(<f-args>)
     endif

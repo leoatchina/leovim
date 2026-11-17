@@ -4,6 +4,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_sidebar
+    autocmd!
+augroup END
+
 let g:sidebars = {}
 " Match a filetype pattern, or an exact buffer name.
 function! s:check_buf_ft(name, nr) abort
@@ -51,8 +55,7 @@ function! s:resize_vista(tab, timer) abort
         call win_execute(tree.winid, 'resize ' . height)
     endif
 endfunction
-augroup LeoVistaLayout
-    autocmd!
+augroup leovim_sidebar
     autocmd FileType vista* call timer_start(0, function('s:resize_vista', [tabpagenr()]))
 augroup END
 if pack#installed('vista.vim') && g:ctags_type =~ 'Universal'

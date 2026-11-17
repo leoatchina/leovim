@@ -1,6 +1,10 @@
 " ---------------------------
 " lightline global settings
 " ---------------------------
+augroup leovim_lightline
+    autocmd!
+augroup END
+
 set laststatus=2
 let g:lightline#bufferline#unnamed = ''
 let g:lightline#bufferline#show_number = 0
@@ -149,8 +153,7 @@ function! lightline#upgrade() abort
     call lightline#init()
     call lightline#colorscheme()
 endfunction
-augroup LightlineUpgrade
-    autocmd!
+augroup leovim_lightline
     autocmd ColorScheme * call lightline#upgrade()
     autocmd BufCreate,BufEnter,BufWinEnter,WinEnter,BufWritePost,InsertLeave,CmdlineLeave * call lightline#update()
     if pack#installed_coc()

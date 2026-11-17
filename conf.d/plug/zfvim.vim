@@ -78,8 +78,7 @@ let g:ZFVimIM_key_pageUp = ['-']
 let g:ZFVimIM_key_pageDown = ['=']
 let g:ZFVimIM_key_chooseL = ['[']
 let g:ZFVimIM_key_chooseR = [']']
-augroup ZFVIM
-    autocmd!
+augroup leovim_zfvim
     autocmd FileType * if ZFVimIME_started() | setlocal omnifunc= | endif
 augroup END
 " ----------------------------

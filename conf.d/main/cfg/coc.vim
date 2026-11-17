@@ -27,8 +27,7 @@ augroup END
 " ----------------------------
 " basic config
 " ----------------------------
-augroup CocGroup
-    autocmd!
+augroup leovim_coc
     " Setup formatexpr specified filetype(s).
     autocmd FileType typescript,json setl formatexpr=CocAction('formatSelected')
     " Update signature help on jump placeholder.
@@ -183,8 +182,7 @@ endif
 " ColorScheme
 " ------------------------
 hi! link CocCodeLens CocListBgGrey
-augroup FixCocColorScheme
-    autocmd!
+augroup leovim_coc
     autocmd ColorScheme edge,sonokai,gruvbox-material,gruvbox hi! CocExplorerIndentLine ctermbg=NONE guibg=NONE
     " Patch: coc Vim popup 第一行有时压到 cursor line，最上面的候选 label
     " 会与 buffer 文本/光标重叠。SafeStateAgain 后检测 overlap 并下移 pum。
@@ -351,8 +349,7 @@ function! s:toggle_diagnostics_highlight() abort
 endfunction
 command! ToggleDiagnosticsHighLight call s:toggle_diagnostics_highlight()
 nnoremap <silent><leader>O :ToggleDiagnosticsHighLight<Cr>
-augroup CocDiagnosticsHighlight
-    autocmd!
+augroup leovim_coc
     autocmd ColorScheme * call <SID>apply_diagnostics_highlight()
 augroup END
 if g:lint_tool == 'ale'
