@@ -1,7 +1,10 @@
 setlocal commentstring=#\ %s
-au BufWritePre <buffer> :%retab
+augroup leovim_ft_python
+    autocmd! * <buffer>
+    autocmd BufWritePre <buffer> :%retab
+augroup END
 if pack#installed('vim-quickui')
-    au BufNew,BufEnter,BufNewFile,BufRead * nnoremap <buffer>gm :call quickui#tools#python_help("")<Cr>
+    nnoremap <buffer>gm :call quickui#tools#python_help("")<Cr>
 endif
 inoremap <buffer><M-r>  # %%
 inoremap <buffer><Esc>a # %%

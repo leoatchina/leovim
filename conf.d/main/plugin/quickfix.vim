@@ -144,5 +144,8 @@ else
                     \ 'printf(fmt, v:val.filename . "|" . v:val.lnum, "|" . v:val.text)'))
         setlocal nomodifiable nomodified
     endfunction
-    autocmd BufReadPost quickfix call quickfix#format()
+    augroup leovim_quickfix_format
+        autocmd!
+        autocmd BufReadPost quickfix call quickfix#format()
+    augroup END
 endif

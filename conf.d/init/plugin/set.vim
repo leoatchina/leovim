@@ -97,21 +97,24 @@ endif
 " autoread modified file outside (neo)vim
 " ---------------------------------------
 set autoread
-if has('nvim')
-    autocmd FocusGained,TermLeave,TermClose * if index(['terminal', 'nofile'], &bt) < 0 | silent! checktime | endif
-elseif !utils#has_gui()
-    " Vim terminal: do NOT hook WinEnter with :e! — it reloads on every split/window switch, discards
-    " unsaved edits, and can leave buffers empty/broken with fzf/Leaderf. Use checktime + autoread instead.
-    autocmd FocusGained * if index(['terminal', 'nofile'], &bt) < 0 | silent! checktime | endif
-endif
+augroup leovim_autoread
+    autocmd!
+    if has('nvim')
+        autocmd FocusGained,TermLeave,TermClose * if index(['terminal', 'nofile'], &bt) < 0 | silent! checktime | endif
+    elseif !utils#has_gui()
+        " Vim terminal: do NOT hook WinEnter with :e! — it reloads on every split/window switch, discards
+        " unsaved edits, and can leave buffers empty/broken with fzf/Leaderf. Use checktime + autoread instead.
+        autocmd FocusGained * if index(['terminal', 'nofile'], &bt) < 0 | silent! checktime | endif
+    endif
+augroup END
 " -----------------------------------
-" swap exists ignore
+" swap exists ignore + goto last visited line
 " -----------------------------------
-autocmd SwapExists * let v:swapchoice = 'o'
-" --------------------------
-" goto last visited line
-" --------------------------
-autocmd BufReadPost * silent! normal g`"
+augroup leovim_session
+    autocmd!
+    autocmd SwapExists * let v:swapchoice = 'o'
+    autocmd BufReadPost * silent! normal g`"
+augroup END
 " --------------------------
 " number
 " --------------------------
@@ -165,9 +168,12 @@ augroup END
 " --------------------------
 " file templates
 " --------------------------
-autocmd BufNewFile .lintr          0r $CONF_D_DIR/templates/lintr.spec
-autocmd BufNewFile .Rprofile       0r $CONF_D_DIR/templates/Rprofile.spec
-autocmd BufNewFile .gitconfig      0r $CONF_D_DIR/templates/gitconfig.spec
-autocmd BufNewFile .gitignore      0r $CONF_D_DIR/templates/gitignore.spec
-autocmd BufNewFile .wildignore     0r $CONF_D_DIR/templates/wildignore.spec
-autocmd BufNewFile .radian_profile 0r $CONF_D_DIR/templates/radian_profile.spec
+augroup leovim_templates
+    autocmd!
+    autocmd BufNewFile .lintr          0r $CONF_D_DIR/templates/lintr.spec
+    autocmd BufNewFile .Rprofile       0r $CONF_D_DIR/templates/Rprofile.spec
+    autocmd BufNewFile .gitconfig      0r $CONF_D_DIR/templates/gitconfig.spec
+    autocmd BufNewFile .gitignore      0r $CONF_D_DIR/templates/gitignore.spec
+    autocmd BufNewFile .wildignore     0r $CONF_D_DIR/templates/wildignore.spec
+    autocmd BufNewFile .radian_profile 0r $CONF_D_DIR/templates/radian_profile.spec
+augroup END

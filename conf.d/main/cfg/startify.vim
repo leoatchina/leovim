@@ -1,7 +1,10 @@
 " --------------------------
 " startify
 " --------------------------
-autocmd User Startified setlocal buflisted
+augroup leovim_startify
+    autocmd!
+    autocmd User Startified setlocal buflisted
+augroup END
 let g:startify_session_before_save = ['call sidebar#close_all()']
 let g:startify_custom_header = [
             \ '        LLLLLLLLLLL             EEEEEEEEEEEEEEEEEEEEEE     OOOOOOOOO     VVVVVVVV           VVVVVVVVIIIIIIIIIIMMMMMMMM               MMMMMMMM ',

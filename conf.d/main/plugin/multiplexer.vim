@@ -60,8 +60,11 @@ elseif pack#installed('vim-herdr-navigation')
             let l:cmd .= a:on ? '--token vim-herdr-nav=1' : '--clear-token vim-herdr-nav'
             silent call system(l:cmd)
         endfunction
-        autocmd VimEnter,FocusGained * call s:HerdrReport(1)
-        autocmd VimLeavePre * call s:HerdrReport(0)
+        augroup leovim_herdr
+            autocmd!
+            autocmd VimEnter,FocusGained * call s:HerdrReport(1)
+            autocmd VimLeavePre * call s:HerdrReport(0)
+        augroup END
     endif
 else
     nnoremap <M-H> <C-w><C-h>

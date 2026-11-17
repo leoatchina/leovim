@@ -25,5 +25,8 @@ let g:ZFDirDiffKeymap_getFullPath = ['Y']
 nnoremap <Leader>fd :ZFDirDiff<Space>
 nnoremap <Leader>fm :ZFDirDiffMark<Cr>
 nnoremap <Leader>fu :ZFDirDiffUnmark<Cr>
-au FileType ZFDirDiff nnoremap <F1> :tabe $CFG_DIR/zfdirdiff.vim<Cr>
-au FileType ZFDirDiff nnoremap g?   :tabe $CFG_DIR/zfdirdiff.vim<Cr>
+augroup leovim_zfdirdiff
+    autocmd!
+    au FileType ZFDirDiff nnoremap <F1> :tabe $CFG_DIR/zfdirdiff.vim<Cr>
+    au FileType ZFDirDiff nnoremap g?   :tabe $CFG_DIR/zfdirdiff.vim<Cr>
+augroup END

@@ -6,18 +6,21 @@ let g:coc_fzf_location_delay = 100
 " ----------------------------
 " Disable file with size > 1MB
 " ----------------------------
-autocmd BufAdd * if getfsize(utils#path('<afile>')) > 1024*1024 |
-            \ let b:coc_enabled=0 |
-            \ endif
-" ------------------------
-" coc root_patterns
-" ------------------------
-autocmd FileType css,html let b:coc_additional_keywords = ["-"] + g:root_patterns
-autocmd FileType php let b:coc_root_patterns = ['.htaccess', '.phpproject'] + g:root_patterns
-autocmd FileType javascript let b:coc_root_patterns = ['.jsproject'] + g:root_patterns
-autocmd FileType java let b:coc_root_patterns = ['.javasproject'] + g:root_patterns
-autocmd FileType python let b:coc_root_patterns = ['.pyproject'] + g:root_patterns
-autocmd FileType c,cpp let b:coc_root_patterns = ['.htaccess', '.cproject'] + g:root_patterns
+augroup leovim_coc
+    autocmd!
+    autocmd BufAdd * if getfsize(utils#path('<afile>')) > 1024*1024 |
+                \ let b:coc_enabled=0 |
+                \ endif
+    " ------------------------
+    " coc root_patterns
+    " ------------------------
+    autocmd FileType css,html let b:coc_additional_keywords = ["-"] + g:root_patterns
+    autocmd FileType php let b:coc_root_patterns = ['.htaccess', '.phpproject'] + g:root_patterns
+    autocmd FileType javascript let b:coc_root_patterns = ['.jsproject'] + g:root_patterns
+    autocmd FileType java let b:coc_root_patterns = ['.javasproject'] + g:root_patterns
+    autocmd FileType python let b:coc_root_patterns = ['.pyproject'] + g:root_patterns
+    autocmd FileType c,cpp let b:coc_root_patterns = ['.htaccess', '.cproject'] + g:root_patterns
+augroup END
 " ----------------------------
 " basic config
 " ----------------------------
@@ -351,7 +354,10 @@ augroup CocDiagnosticsHighlight
 augroup END
 if g:lint_tool == 'ale'
     " cfg sources before plug#end puts coc's autoload on rtp; defer coc#config.
-    au SourcePost */plugin/coc.vim call coc#config('diagnostic.displayByAle', v:true)
+    augroup leovim_coc_config
+        autocmd!
+        au SourcePost */plugin/coc.vim call coc#config('diagnostic.displayByAle', v:true)
+    augroup END
 else
     function! s:Diagnostics(...) abort
         if a:0 && a:1 ==# 'error'
@@ -384,8 +390,11 @@ else
     nmap <silent>;e <Plug>(coc-diagnostic-next-error)
     nmap <silent>,e <Plug>(coc-diagnostic-prev-error)
     " config ignore (deferred: coc autoload unavailable while cfg groups source)
-    au SourcePost */plugin/coc.vim call coc#config('python.linting.flake8Args', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
-    au SourcePost */plugin/coc.vim call coc#config('python.linting.pylintArgs', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
+    augroup leovim_coc_config
+        autocmd!
+        au SourcePost */plugin/coc.vim call coc#config('python.linting.flake8Args', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
+        au SourcePost */plugin/coc.vim call coc#config('python.linting.pylintArgs', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
+    augroup END
     " toggle diagnostic
     function! s:CocDiagnosticToggleBuffer()
         call CocAction('diagnosticToggleBuffer')

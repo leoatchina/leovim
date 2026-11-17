@@ -42,7 +42,10 @@ if exists("##TextYankPost") && utils#is_unix() && !utils#is_vscode()
         endif
         call s:raw_echo(sequence)
     endfunction
-    autocmd TextYankPost * call s:copy_osc52(join(v:event.regcontents, "\n"))
+    augroup leovim_osc52
+        autocmd!
+        autocmd TextYankPost * call s:copy_osc52(join(v:event.regcontents, "\n"))
+    augroup END
 endif
 function! s:copy_clipboard(content) abort
     if !utils#is_vscode() && exists("##TextYankPost") && utils#is_unix()

@@ -4,8 +4,11 @@ let g:mucomplete#completion_delay = 0
 let g:mucomplete#enable_auto_at_startup = 1
 if g:python_version == 0
     let g:jedi#popup_on_dot = 0
-    autocmd WinEnter *.py :MUcompleteAutoOff
-    autocmd WinLeave *.py :MUcompleteAutoOn
+    augroup leovim_mcm
+        autocmd!
+        autocmd WinEnter *.py :MUcompleteAutoOff
+        autocmd WinLeave *.py :MUcompleteAutoOn
+    augroup END
 else
     let g:jedi#popup_on_dot = 1
 endif

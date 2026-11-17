@@ -30,7 +30,10 @@ if has('nvim') || has('patch-8.2.191')
         let g:coc_fzf_preview = g:fzf_vim.preview_window
     endfunction
     call s:fzf_update_position()
-    au VimResized * call s:fzf_update_position()
+    augroup leovim_fzf
+        autocmd!
+        au VimResized * call s:fzf_update_position()
+    augroup END
 else
     let g:fzf_layout = {'down': '~30%'}
     let g:fzf_vim.preview_window = ['right,45%', 'ctrl-l']

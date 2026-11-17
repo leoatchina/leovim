@@ -5,7 +5,10 @@ endif
 " --------------------------
 " set asyncrun_open
 " --------------------------
-au VimResized,VimEnter * call s:set_run_row()
+augroup leovim_run
+    autocmd!
+    autocmd VimResized,VimEnter * call s:set_run_row()
+augroup END
 function! s:set_run_row()
     let row = float2nr(&lines * 0.2)
     if row < 10 || get(g:, 'asyncrun_open', 10) < 10
@@ -52,7 +55,10 @@ if pack#planned('asyncrun.vim')
     nnoremap <Tab>q :AsyncStop!<CR>
     nnoremap <Tab>Q :AsyncStop<CR>
     xnoremap <M-a> :AsyncRun -raw<Space>
-    au FileType qf nnoremap <buffer><silent><C-c> :if get(g:, 'asyncrun_status', '') == 'running' \| AsyncStop! \| else \| echo 'No job running' \| endif<Cr>
+    augroup leovim_qf_run
+        autocmd!
+        au FileType qf nnoremap <buffer><silent><C-c> :if get(g:, 'asyncrun_status', '') == 'running' \| AsyncStop! \| else \| echo 'No job running' \| endif<Cr>
+    augroup END
 else
     let s:run_command = "!"
     nnoremap ! :!

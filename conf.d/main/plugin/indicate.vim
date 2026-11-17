@@ -72,10 +72,13 @@ if get(g:, 'leovim_whichkey', 1)
         nnoremap <M-m> :WhichKey "\<M-m\>"<Cr>
     endif
     if pack#planned('vim-fugitive')
-        au FileType fugitive nnoremap <buffer>g :WhichKey "g"<Cr>
-        au FileType fugitive nnoremap <buffer>c :WhichKey "c"<Cr>
-        au FileType fugitive nnoremap <buffer>d :WhichKey "d"<Cr>
-        au FileType fugitive nnoremap <buffer>r :WhichKey "r"<Cr>
+        augroup leovim_indicate_ft
+            autocmd!
+            au FileType fugitive nnoremap <buffer>g :WhichKey "g"<Cr>
+            au FileType fugitive nnoremap <buffer>c :WhichKey "c"<Cr>
+            au FileType fugitive nnoremap <buffer>d :WhichKey "d"<Cr>
+            au FileType fugitive nnoremap <buffer>r :WhichKey "r"<Cr>
+        augroup END
     endif
 endif
 " --------------------------

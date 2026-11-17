@@ -233,7 +233,10 @@ nnoremap <silent>g<Cr> :call tags#lsp_tag_search("tags")<Cr>
 " preview
 nnoremap <silent><C-h> :call tags#lsp_tag_search("preview")<Cr>
 " definition
-au FileType help,vimdoc nnoremap <buffer> <C-]> <C-]>
+augroup leovim_tags_help
+    autocmd!
+    au FileType help,vimdoc nnoremap <buffer> <C-]> <C-]>
+augroup END
 nnoremap <silent><C-g> :call tags#lsp_tag_search("definition", "edit")<Cr>
 nnoremap <silent><C-]> :call tags#lsp_tag_search("definition", "vsplit")<Cr>
 nnoremap <silent><C-w>g :call tags#lsp_tag_search("definition", "tabe")<Cr>

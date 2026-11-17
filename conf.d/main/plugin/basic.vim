@@ -106,5 +106,8 @@ nnoremap <silent>K :K<Cr>
 " helpful
 " --------------------------
 if pack#installed('helpful.vim')
-    au FileType vim,lua,help nnoremap <M-M> :HelpfulVersion<Space>
+    augroup leovim_helpful
+        autocmd!
+        autocmd FileType vim,lua,help nnoremap <M-M> :HelpfulVersion<Space>
+    augroup END
 endif

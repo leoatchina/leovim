@@ -57,7 +57,10 @@ nnoremap <silent><M-e>s <cmd>lua require"dap".set_breakpoint()<left>
 nnoremap <silent><M-e>u <cmd>lua require"dap".up()<Cr>
 nnoremap <silent><M-e>d <cmd>lua require"dap".down()<Cr>
 " auto attach
-au FileType dap-repl lua require('dap.ext.autocompl').attach()
+augroup leovim_dap
+    autocmd!
+    au FileType dap-repl lua require('dap.ext.autocompl').attach()
+augroup END
 " --------------------------------------
 " nvim-dap-ui
 " ---------------------------------------

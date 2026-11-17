@@ -157,24 +157,27 @@ if pack#planned('vim-fugitive')
         bwipeout
         execute 'rightbelow ' . (a:vertical ? 'Gvdiffsplit ' : 'Gdiffsplit ') . revision
     endfunction
-    au FileType git nnoremap <silent><buffer><tab> :call <SID>diff_log_revision(1)<Cr>
-    au FileType git nnoremap <silent><buffer><space> :call <SID>diff_log_revision(0)<Cr>
-    au FileType git nnoremap <silent><buffer>\ <Nop>
     " git diff
     nnoremap <silent><M-g>] :Gvdiffsplit!<Cr>
     nnoremap <silent><M-g>[ :Gdiffsplit!<Cr>
-    " buffer map, nnoremap
-    au FileType fugitive,git,fugitiveblame nnoremap <silent><buffer><nowait>q :q!<Cr>
-    au FileType fugitive,git,GV nnoremap <silent><buffer><nowait>Q :q!<Cr>
-    au FileType fugitive,git,GV nnoremap <silent><buffer><nowait><M-q> :q!<Cr>
-    " buffer map, nmap
-    au FileType fugitiveblame nmap <buffer><silent><nowait><Cr> o
-    au FileType fugitive nnoremap <buffer><nowait>gg gg
-    au FileType fugitive nmap <buffer><nowait><Space> =
-    au FileType fugitive nmap <buffer><nowait><Tab> -
-    au FileType fugitive nmap <buffer><nowait>s -
-    " status header: extend "Help: g?" hint with c?/d?/r?
-    au User FugitiveIndex call s:FugitiveHelpHint()
+    augroup leovim_git_ft
+        autocmd!
+        au FileType git nnoremap <silent><buffer><tab> :call <SID>diff_log_revision(1)<Cr>
+        au FileType git nnoremap <silent><buffer><space> :call <SID>diff_log_revision(0)<Cr>
+        au FileType git nnoremap <silent><buffer>\ <Nop>
+        " buffer map, nnoremap
+        au FileType fugitive,git,fugitiveblame nnoremap <silent><buffer><nowait>q :q!<Cr>
+        au FileType fugitive,git,GV nnoremap <silent><buffer><nowait>Q :q!<Cr>
+        au FileType fugitive,git,GV nnoremap <silent><buffer><nowait><M-q> :q!<Cr>
+        " buffer map, nmap
+        au FileType fugitiveblame nmap <buffer><silent><nowait><Cr> o
+        au FileType fugitive nnoremap <buffer><nowait>gg gg
+        au FileType fugitive nmap <buffer><nowait><Space> =
+        au FileType fugitive nmap <buffer><nowait><Tab> -
+        au FileType fugitive nmap <buffer><nowait>s -
+        " status header: extend "Help: g?" hint with c?/d?/r?
+        au User FugitiveIndex call s:FugitiveHelpHint()
+    augroup END
     function! s:FugitiveHelpHint() abort
         if &filetype !=# 'fugitive'
             return

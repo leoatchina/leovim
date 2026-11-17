@@ -110,7 +110,10 @@ nnoremap <silent><M-m>3 :call GoToVimspectorWindow('stacktrace')<Cr>
 " ---------------------------------------
 " debug#vimspector_opened() is defined in plugin/debug.vim.
 if pack#planned('vim-signify')
-    au BufEnter * if exists('*debug#vimspector_opened') && debug#vimspector_opened() | SignifyDisable | endif
+    augroup leovim_vimspector
+        autocmd!
+        au BufEnter * if exists('*debug#vimspector_opened') && debug#vimspector_opened() | SignifyDisable | endif
+    augroup END
 endif
 function! s:vimspector_or_floaterm(type)
     if debug#vimspector_opened()
@@ -145,4 +148,7 @@ nnoremap <silent><M-=> :TerminalOrFloatermNewOrFzfList<Cr>
 " view variables
 nnoremap <silent>J :BalloonEval<Cr>
 " deletewatch
-au FileType VimspectorPrompt nnoremap <buffer><silent>x :call vimspector#DeleteWatch()<Cr>
+augroup leovim_vimspector_prompt
+    autocmd!
+    autocmd FileType VimspectorPrompt nnoremap <buffer><silent>x :call vimspector#DeleteWatch()<Cr>
+augroup END

@@ -170,7 +170,7 @@ if utils#is_win()
     if get(g:, 'leovim_loaded', 0) == 0
         let local_bin = utils#path("$HOME/.local/bin")
         let tools_bin = utils#path("$HOME/.leovim.windows")
-        if isdirectory(local_bin) && $PATH !~ local_bin
+        if isdirectory(local_bin) && $PATH !~ '\V' . escape(local_bin, '\')
             let $PATH = local_bin . ';' . $PATH
         endif
         if isdirectory(tools_bin)
@@ -235,7 +235,7 @@ endif
 " ------------------------------
 " tags conf
 " ------------------------------
-if utils#is_win() && pack#get('tags') || utils#is_unix()
+if (utils#is_win() && pack#get('tags')) || utils#is_unix()
     if utils#is_win() && filereadable(utils#path('$HOME/.leovim.windows/tools/ctags.exe'))
         let g:ctags_type = 'Universal-json'
     elseif executable('ctags')

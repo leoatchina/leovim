@@ -33,7 +33,10 @@ if g:has_popup_floating
         endif
     endfunction
     call s:Lf_Preview_Position()
-    au VimResized * call s:Lf_Preview_Position()
+    augroup leovim_leaderf
+        autocmd!
+        au VimResized * call s:Lf_Preview_Position()
+    augroup END
 else
     let g:Lf_PreviewPosition = 'top'
     let g:Lf_WindowPosition = 'bottom'
@@ -55,7 +58,10 @@ function! s:ZFIgnore_LeaderF()
     let ignore = ZFIgnoreGet()
     let g:Lf_WildIgnore = {'file' : ignore['file'], 'dir' : ignore['dir'] + g:root_patterns}
 endfunction
-autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
+augroup leovim_leaderf_zfignore
+    autocmd!
+    autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
+augroup END
 " command_map
 let g:Lf_CommandMap = {
             \ '<C-p>': ['<C-g>'],

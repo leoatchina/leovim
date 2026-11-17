@@ -7,8 +7,10 @@ function! s:ZFIgnore_LeaderF()
     let ignore = ZFIgnoreGet()
     let g:Lf_WildIgnore = {'file' : ignore['file'], 'dir' : ignore['dir']}
 endfunction
-autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
-autocmd User ZFIgnoreOnUpdate let &wildignore = join(ZFIgnoreToWildignore(ZFIgnoreGet()), ',')
+augroup leovim_zfignore
+    autocmd!
+    autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
+    autocmd User ZFIgnoreOnUpdate let &wildignore = join(ZFIgnoreToWildignore(ZFIgnoreGet()), ',')
 let g:ZFIgnoreOption_ZFDirDiff = {
             \ 'bin' : 0,
             \ 'media' : 0,
@@ -21,7 +23,8 @@ let g:ZFIgnore_ignore_gitignore_detectOption = {
             \ 'parent' : 1,
             \ 'parentRecursive' : 0,
             \ }
-autocmd User ZFIgnoreOnToggle let &wildignore = join(ZFIgnoreToWildignore(ZFIgnoreGet()), ',')
+    autocmd User ZFIgnoreOnToggle let &wildignore = join(ZFIgnoreToWildignore(ZFIgnoreGet()), ',')
+augroup END
 PackAdd 'ZFVimIgnore'
 " --------------------
 " ZFVimBackup
@@ -184,7 +187,10 @@ if pack#get('wubi')
                     \ 'priority':2
                     \ })
     endfunction
-    autocmd User ZFVimIM_event_OnDbInit call s:myLocalDb()
+    augroup leovim_zfvimim
+        autocmd!
+        autocmd User ZFVimIM_event_OnDbInit call s:myLocalDb()
+    augroup END
 endif
 " ----------------------------
 " input in commandline
