@@ -97,7 +97,7 @@ if (pack#installed('vista.vim') || pack#installed('aerial.nvim')) && pack#instal
 elseif (pack#installed('vista.vim') || pack#installed('aerial.nvim')) && pack#planned('vim-fern')
     function! s:open_fern_vista() abort
         let code_win = win_getid()
-        let width = get(g:, 'sidebar_width', 40)
+        let width = get(g:, 'sidebar_width', 36)
         execute printf('Fern . -drawer -stay -width=%d', width)
         call win_gotoid(code_win)
         call s:open_symbols()
@@ -165,7 +165,7 @@ elseif pack#installed('tagbar')
         let position = g:tagbar_position
         try
             if pack#planned('vim-fern')
-                execute printf('Fern . -drawer -stay -width=%d', get(g:, 'sidebar_width', 40))
+                execute printf('Fern . -drawer -stay -width=%d', get(g:, 'sidebar_width', 36))
             else
                 NetrwOpen
             endif

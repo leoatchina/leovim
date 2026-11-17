@@ -2,7 +2,7 @@
 augroup leovim_fern
     autocmd!
 augroup END
-
+let g:sidebar_width = get(g:, 'sidebar_width', 36)
 function! FernOpen(type, ...) abort
     if !get(a:, 1, 0) && exists(':SymbolTreeClose') == 2
         silent! SymbolTreeClose
@@ -16,7 +16,7 @@ function! FernOpen(type, ...) abort
     endif
     let l:cmd = 'Fern ' . l:dir
     if !get(a:, 1, 0)
-        let l:width = get(g:, 'sidebar_width', 40)
+        let l:width = get(g:, 'sidebar_width', 36)
         let l:cmd .= printf(' -drawer -stay -width=%d -reveal=%%:p', l:width)
     endif
     execute l:cmd
