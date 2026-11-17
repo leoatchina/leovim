@@ -1,6 +1,10 @@
 if !has('quickfix') || utils#is_vscode()
     finish
 endif
+augroup leovim_quickfix
+    autocmd!
+augroup END
+
 function! s:loc_exists()
     return len(getloclist(0)) > 0
 endfunction
@@ -144,8 +148,7 @@ else
                     \ 'printf(fmt, v:val.filename . "|" . v:val.lnum, "|" . v:val.text)'))
         setlocal nomodifiable nomodified
     endfunction
-    augroup leovim_quickfix_format
-        autocmd!
+    augroup leovim_quickfix
         autocmd BufReadPost quickfix call quickfix#format()
     augroup END
 endif

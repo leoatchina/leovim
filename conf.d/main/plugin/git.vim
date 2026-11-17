@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_git
+    autocmd!
+augroup END
+
 " ---------------------------------
 " git global set
 " ---------------------------------
@@ -160,8 +164,7 @@ if pack#planned('vim-fugitive')
     " git diff
     nnoremap <silent><M-g>] :Gvdiffsplit!<Cr>
     nnoremap <silent><M-g>[ :Gdiffsplit!<Cr>
-    augroup leovim_git_ft
-        autocmd!
+    augroup leovim_git
         au FileType git nnoremap <silent><buffer><tab> :call <SID>diff_log_revision(1)<Cr>
         au FileType git nnoremap <silent><buffer><space> :call <SID>diff_log_revision(0)<Cr>
         au FileType git nnoremap <silent><buffer>\ <Nop>

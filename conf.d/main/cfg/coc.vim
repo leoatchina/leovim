@@ -1,13 +1,16 @@
 " ----------------------------
 " set coc data $PATH
 " ----------------------------
+augroup leovim_coc
+    autocmd!
+augroup END
+
 let g:coc_config_home = utils#path("$CFG_DIR")
 let g:coc_fzf_location_delay = 100
 " ----------------------------
 " Disable file with size > 1MB
 " ----------------------------
 augroup leovim_coc
-    autocmd!
     autocmd BufAdd * if getfsize(utils#path('<afile>')) > 1024*1024 |
                 \ let b:coc_enabled=0 |
                 \ endif
@@ -354,8 +357,7 @@ augroup CocDiagnosticsHighlight
 augroup END
 if g:lint_tool == 'ale'
     " cfg sources before plug#end puts coc's autoload on rtp; defer coc#config.
-    augroup leovim_coc_config
-        autocmd!
+    augroup leovim_coc
         au SourcePost */plugin/coc.vim call coc#config('diagnostic.displayByAle', v:true)
     augroup END
 else
@@ -390,8 +392,7 @@ else
     nmap <silent>;e <Plug>(coc-diagnostic-next-error)
     nmap <silent>,e <Plug>(coc-diagnostic-prev-error)
     " config ignore (deferred: coc autoload unavailable while cfg groups source)
-    augroup leovim_coc_config
-        autocmd!
+    augroup leovim_coc
         au SourcePost */plugin/coc.vim call coc#config('python.linting.flake8Args', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
         au SourcePost */plugin/coc.vim call coc#config('python.linting.pylintArgs', ['--max-line-length=200', '--ignore=' . s:python_lint_ignore])
     augroup END

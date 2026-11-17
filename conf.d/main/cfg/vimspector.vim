@@ -1,6 +1,10 @@
 " ---------------------------------
 " vimspector debug tool
 " ---------------------------------
+augroup leovim_vimspector
+    autocmd!
+augroup END
+
 let g:vimspector_enable_auto_hover = 0
 let g:vimspector_base_dir = utils#path("~/.leovim.d/vimspector")
 " load template
@@ -111,7 +115,6 @@ nnoremap <silent><M-m>3 :call GoToVimspectorWindow('stacktrace')<Cr>
 " debug#vimspector_opened() is defined in plugin/debug.vim.
 if pack#planned('vim-signify')
     augroup leovim_vimspector
-        autocmd!
         au BufEnter * if exists('*debug#vimspector_opened') && debug#vimspector_opened() | SignifyDisable | endif
     augroup END
 endif
@@ -148,7 +151,6 @@ nnoremap <silent><M-=> :TerminalOrFloatermNewOrFzfList<Cr>
 " view variables
 nnoremap <silent>J :BalloonEval<Cr>
 " deletewatch
-augroup leovim_vimspector_prompt
-    autocmd!
+augroup leovim_vimspector
     autocmd FileType VimspectorPrompt nnoremap <buffer><silent>x :call vimspector#DeleteWatch()<Cr>
 augroup END

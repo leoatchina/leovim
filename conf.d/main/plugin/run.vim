@@ -2,11 +2,14 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_run
+    autocmd!
+augroup END
+
 " --------------------------
 " set asyncrun_open
 " --------------------------
 augroup leovim_run
-    autocmd!
     autocmd VimResized,VimEnter * call s:set_run_row()
 augroup END
 function! s:set_run_row()
@@ -55,8 +58,7 @@ if pack#planned('asyncrun.vim')
     nnoremap <Tab>q :AsyncStop!<CR>
     nnoremap <Tab>Q :AsyncStop<CR>
     xnoremap <M-a> :AsyncRun -raw<Space>
-    augroup leovim_qf_run
-        autocmd!
+    augroup leovim_run
         au FileType qf nnoremap <buffer><silent><C-c> :if get(g:, 'asyncrun_status', '') == 'running' \| AsyncStop! \| else \| echo 'No job running' \| endif<Cr>
     augroup END
 else

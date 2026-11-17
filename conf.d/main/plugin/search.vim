@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_search
+    autocmd!
+augroup END
+
 if pack#installed_snacks()
     nnoremap <silent><nowait><M-l><M-l> <Cmd>lua Snacks.picker.lines()<Cr>
 elseif pack#installed_leaderf()
@@ -138,8 +142,7 @@ nnoremap s? :GrepAll <C-r>=@"<Cr><Cr>
 " --------------------------
 " replace in filetype qf
 " --------------------------
-augroup leovim_qf_replace
-    autocmd!
+augroup leovim_search
     au Filetype qf nnoremap <buffer>r :cdo! s/<C-r>=get(g:, 'grep_word', '')<Cr>//ge<Left><Left><Left>
     au Filetype qf nnoremap <buffer>R :cdo! s/<C-r>=get(g:, 'grep_word', '')<Cr>//gc<Left><Left><Left>
     au Filetype qf nnoremap <buffer>W :cfdo! up

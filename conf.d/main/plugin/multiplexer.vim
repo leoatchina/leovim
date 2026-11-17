@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_multiplexer
+    autocmd!
+augroup END
+
 if pack#installed('vim-tmux-navigator')
     let g:tmux_navigator_no_mappings = 1
     nnoremap <silent><M-H> :TmuxNavigateLeft<cr>
@@ -60,8 +64,7 @@ elseif pack#installed('vim-herdr-navigation')
             let l:cmd .= a:on ? '--token vim-herdr-nav=1' : '--clear-token vim-herdr-nav'
             silent call system(l:cmd)
         endfunction
-        augroup leovim_herdr
-            autocmd!
+        augroup leovim_multiplexer
             autocmd VimEnter,FocusGained * call s:HerdrReport(1)
             autocmd VimLeavePre * call s:HerdrReport(0)
         augroup END

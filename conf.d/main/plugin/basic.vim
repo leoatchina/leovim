@@ -4,6 +4,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_basic
+    autocmd!
+augroup END
+
 " --------------------------
 " vim-quickui: settings in cfg/quickui.vim
 " --------------------------
@@ -106,8 +110,7 @@ nnoremap <silent>K :K<Cr>
 " helpful
 " --------------------------
 if pack#installed('helpful.vim')
-    augroup leovim_helpful
-        autocmd!
+    augroup leovim_basic
         autocmd FileType vim,lua,help nnoremap <M-M> :HelpfulVersion<Space>
     augroup END
 endif

@@ -1,6 +1,10 @@
 " ------------------------------------
 " clipboard
 " ------------------------------------
+augroup leovim_yank_paste
+    autocmd!
+augroup END
+
 if has('clipboard')
     function! s:setup_clipboard(register, mode, label) abort
         let s:register = a:register
@@ -42,8 +46,7 @@ if exists("##TextYankPost") && utils#is_unix() && !utils#is_vscode()
         endif
         call s:raw_echo(sequence)
     endfunction
-    augroup leovim_osc52
-        autocmd!
+    augroup leovim_yank_paste
         autocmd TextYankPost * call s:copy_osc52(join(v:event.regcontents, "\n"))
     augroup END
 endif

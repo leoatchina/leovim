@@ -1,3 +1,7 @@
+augroup leovim_zfvim
+    autocmd!
+augroup END
+
 PackAdd 'ZFVimJob'
 PackAdd 'ZFVimDirDiff', {'vim': 'zfdirdiff'}
 " --------------------
@@ -7,8 +11,7 @@ function! s:ZFIgnore_LeaderF()
     let ignore = ZFIgnoreGet()
     let g:Lf_WildIgnore = {'file' : ignore['file'], 'dir' : ignore['dir']}
 endfunction
-augroup leovim_zfignore
-    autocmd!
+augroup leovim_zfvim
     autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
     autocmd User ZFIgnoreOnUpdate let &wildignore = join(ZFIgnoreToWildignore(ZFIgnoreGet()), ',')
 let g:ZFIgnoreOption_ZFDirDiff = {
@@ -187,8 +190,7 @@ if pack#get('wubi')
                     \ 'priority':2
                     \ })
     endfunction
-    augroup leovim_zfvimim
-        autocmd!
+    augroup leovim_zfvim
         autocmd User ZFVimIM_event_OnDbInit call s:myLocalDb()
     augroup END
 endif

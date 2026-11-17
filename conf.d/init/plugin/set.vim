@@ -1,3 +1,7 @@
+augroup leovim_set
+    autocmd!
+augroup END
+
 set noai
 set nosi
 set noimdisable
@@ -97,8 +101,7 @@ endif
 " autoread modified file outside (neo)vim
 " ---------------------------------------
 set autoread
-augroup leovim_autoread
-    autocmd!
+augroup leovim_set
     if has('nvim')
         autocmd FocusGained,TermLeave,TermClose * if index(['terminal', 'nofile'], &bt) < 0 | silent! checktime | endif
     elseif !utils#has_gui()
@@ -110,8 +113,7 @@ augroup END
 " -----------------------------------
 " swap exists ignore + goto last visited line
 " -----------------------------------
-augroup leovim_session
-    autocmd!
+augroup leovim_set
     autocmd SwapExists * let v:swapchoice = 'o'
     autocmd BufReadPost * silent! normal g`"
 augroup END
@@ -168,8 +170,7 @@ augroup END
 " --------------------------
 " file templates
 " --------------------------
-augroup leovim_templates
-    autocmd!
+augroup leovim_set
     autocmd BufNewFile .lintr          0r $CONF_D_DIR/templates/lintr.spec
     autocmd BufNewFile .Rprofile       0r $CONF_D_DIR/templates/Rprofile.spec
     autocmd BufNewFile .gitconfig      0r $CONF_D_DIR/templates/gitconfig.spec

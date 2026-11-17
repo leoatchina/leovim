@@ -2,6 +2,10 @@
 if utils#is_vscode()
     finish
 endif
+augroup leovim_tags
+    autocmd!
+augroup END
+
 " --------------------------
 " symbol_tool
 " --------------------------
@@ -233,8 +237,7 @@ nnoremap <silent>g<Cr> :call tags#lsp_tag_search("tags")<Cr>
 " preview
 nnoremap <silent><C-h> :call tags#lsp_tag_search("preview")<Cr>
 " definition
-augroup leovim_tags_help
-    autocmd!
+augroup leovim_tags
     au FileType help,vimdoc nnoremap <buffer> <C-]> <C-]>
 augroup END
 nnoremap <silent><C-g> :call tags#lsp_tag_search("definition", "edit")<Cr>

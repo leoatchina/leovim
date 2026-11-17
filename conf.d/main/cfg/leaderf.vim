@@ -1,3 +1,7 @@
+augroup leovim_leaderf
+    autocmd!
+augroup END
+
 let g:Lf_ShortcutF = '<leader>fp'
 let g:Lf_RootMarkers  = g:root_patterns
 let g:Lf_DefaultMode  = 'Regex'
@@ -34,7 +38,6 @@ if g:has_popup_floating
     endfunction
     call s:Lf_Preview_Position()
     augroup leovim_leaderf
-        autocmd!
         au VimResized * call s:Lf_Preview_Position()
     augroup END
 else
@@ -58,8 +61,7 @@ function! s:ZFIgnore_LeaderF()
     let ignore = ZFIgnoreGet()
     let g:Lf_WildIgnore = {'file' : ignore['file'], 'dir' : ignore['dir'] + g:root_patterns}
 endfunction
-augroup leovim_leaderf_zfignore
-    autocmd!
+augroup leovim_leaderf
     autocmd User ZFIgnoreOnUpdate call s:ZFIgnore_LeaderF()
 augroup END
 " command_map
