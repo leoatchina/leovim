@@ -156,20 +156,30 @@ map <C-i> <Nop>
 map <C-z> <Nop>
 " F1 as keymap help (g?)
 nmap <F1> g?
+" --------------------------
+" reserved keys
+" --------------------------
 nnoremap s <Nop>
 nnoremap S <Nop>
 nnoremap ; <Nop>
 xnoremap ; <Nop>
 nnoremap , <Nop>
 xnoremap , <Nop>
-" enhanced remap
+" --------------------------
+" visual mode indentation
+" --------------------------
 xnoremap >> >gv
 xnoremap << <gv
+" --------------------------
+" vertical motion
+" --------------------------
 nnoremap <silent>gj j
 nnoremap <silent>gk k
 nnoremap <expr>k (v:count > 1 ? "m'" . v:count : '') . 'gk'
 nnoremap <expr>j (v:count > 1 ? "m'" . v:count : '') . 'gj'
-" bs tab
+" --------------------------
+" search and jump list
+" --------------------------
 nnoremap <Bs> :set nohlsearch! nohlsearch?<Cr>
 nnoremap <Cr> <C-i>
 augroup leovim_init
@@ -177,11 +187,15 @@ augroup leovim_init
     autocmd CmdwinEnter * nnoremap <buffer><Cr> <Cr>
 augroup END
 nnoremap gb 2g;I
-" case change && Z map
+" --------------------------
+" case conversion and screen positioning
+" --------------------------
 nnoremap ZU m1gUiw`1
 nnoremap ZD m1guiw`1
 nnoremap ZT zt
-" home end
+" --------------------------
+" command-line editing
+" --------------------------
 cmap <C-a> <Home>
 cmap <C-e> <End>
 " Completion backends may override this; native menus still use Ctrl-e to cancel.
@@ -189,6 +203,9 @@ imap <silent><C-a> <C-o>I
 imap <expr><C-e> pumvisible() ? "\<C-e>" : "\<C-o>A"
 imap <expr><C-b> pumvisible() ? "\<C-b>" : "\<C-o>I"
 imap <expr><C-f> pumvisible() ? "\<C-f>" : "\<C-o>A"
+" --------------------------
+" line start and end
+" --------------------------
 nnoremap H ^
 xnoremap H ^
 onoremap H ^
@@ -201,10 +218,12 @@ onoremap $ g_
 nnoremap g_ $
 xnoremap g_ $
 onoremap g_ $
-" ------------------------
-" enhanced edit
-" ------------------------
+" --------------------------
+" editing helpers
+" --------------------------
+" Leave insert mode, append a semicolon, and return to insert mode.
 inoremap <silent><C-j> <C-\><C-n>:call utils#move_to_end_and_add_semicolon()<CR>
+" Trim trailing whitespace from the current line.
 nnoremap <silent>d<space> :call utils#trim_whitespace()<Cr>
 " ------------------------
 " open_in_other_editor
