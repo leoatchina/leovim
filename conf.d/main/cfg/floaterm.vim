@@ -102,3 +102,7 @@ xnoremap <silent><M-i><M-l> :FloatermAiSendLine!<Cr>
 nnoremap <silent><M-i><M-f> :FloatermAiSendFile!<Cr>
 nnoremap <silent><M-i><M-d> :FloatermAiSendDir!<Cr>
 nnoremap <silent><M-i><M-p> :FloatermAiFzfFiles!<Cr>
+if executable('yazi')
+    command! FloaatermYazi FloatermNew yazi
+    nnoremap <silent><nowait><leader>fy :FloatermYazi<Cr>
+endif
