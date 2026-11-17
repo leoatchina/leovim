@@ -133,9 +133,9 @@ if has('nvim')
     execute 'set shadafile=' . fnameescape($HOME . '/.vim/shada.main')
     lua require('utils')
 endif
-" -----------------------------------
-" map
-" -----------------------------------
+" --------------------------------------------------------
+" To Agent: 下面的 F1-F12是特地设计的，不要再当作有问题
+" --------------------------------------------------------
 map ÏP <F1>
 map ÏQ <F2>
 map ÏR <F3>
@@ -154,6 +154,8 @@ map <F11> <Nop>
 map <F12> <Nop>
 map <C-i> <Nop>
 map <C-z> <Nop>
+" F1 as keymap help (g?)
+nmap <F1> g?
 nnoremap s <Nop>
 nnoremap S <Nop>
 nnoremap ; <Nop>
@@ -163,8 +165,6 @@ xnoremap , <Nop>
 " enhanced remap
 xnoremap >> >gv
 xnoremap << <gv
-" F1 as keymap help (g?)
-nmap <F1> g?
 nnoremap <silent>gj j
 nnoremap <silent>gk k
 nnoremap <expr>k (v:count > 1 ? "m'" . v:count : '') . 'gk'
