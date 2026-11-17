@@ -113,20 +113,21 @@ function! utils#get_dir(path) abort
     return dir
 endfunction
 
+" these helpers return raw paths (data), callers escape at command boundaries
 function! utils#abs_dir() abort
-    return substitute(utils#expand('%:p:h', 1), '^vscode-remote://[^/]\+/%2B[^/]\+', '', '')
+    return substitute(utils#path('%:p:h', 1), '^vscode-remote://[^/]\+/%2B[^/]\+', '', '')
 endfunction
 
 function! utils#abs_path() abort
-    return substitute(utils#expand('%:p', 1), '^vscode-remote://[^/]\+/%2B[^/]\+', '', '')
+    return substitute(utils#path('%:p', 1), '^vscode-remote://[^/]\+/%2B[^/]\+', '', '')
 endfunction
 
 function! utils#file_name() abort
-    return utils#expand('%:t', 1)
+    return utils#path('%:t', 1)
 endfunction
 
 function! utils#file_name_no_ext() abort
-    return utils#expand('%:t:r', 1)
+    return utils#path('%:t:r', 1)
 endfunction
 
 function! utils#basename(...) abort
@@ -178,7 +179,7 @@ endfunction
 
 function! utils#expand(path, ...) abort
     if a:0 && a:1
-        return substitute(fnameescape(expand(a:path)), '\', '/', 'g')
+        return fnameescape(substitute(expand(a:path), '\', '/', 'g'))
     else
         return fnameescape(expand(a:path))
     endif

@@ -1,5 +1,8 @@
 " 避免 quickfix 预览触发 E325 交互提示, Buffer-local: only affect this quickfix buffer
-autocmd SwapExists <buffer> let v:swapchoice = 'e'
+augroup leovim_ft_qf
+    autocmd! * <buffer>
+    autocmd SwapExists <buffer> let v:swapchoice = 'e'
+augroup END
 setlocal nowrap
 setlocal norelativenumber
 setlocal foldcolumn=0 colorcolumn= cursorline

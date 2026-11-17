@@ -66,11 +66,11 @@ function! s:yank_position_to_editor(editor) abort
         return
     endif
     if editor == 'zed'
-        let cmd = printf('zed %s:%d:%d', utils#abs_path(), line("."), col("."))
+        let cmd = printf('zed %s:%d:%d', shellescape(utils#abs_path()), line("."), col("."))
     elseif editor == 'edit'
-        let cmd = printf(' %s | call cursor(%d, %d)', utils#abs_path(), line("."), col("."))
+        let cmd = printf(' %s | call cursor(%d, %d)', fnameescape(utils#abs_path()), line("."), col("."))
     else
-        let cmd = printf('%s --goto %s:%d:%d', editor, utils#abs_path(), line("."), col("."))
+        let cmd = printf('%s --goto %s:%d:%d', editor, shellescape(utils#abs_path()), line("."), col("."))
     endif
     call s:copy_clipboard(cmd)
     echo '=== Yank current position to ' . editor . ' ==='
