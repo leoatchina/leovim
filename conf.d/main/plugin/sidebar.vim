@@ -9,6 +9,7 @@ augroup leovim_sidebar
 augroup END
 
 let g:sidebars = {}
+let g:sidebar_width = get(g:, 'sidebar_width', 36)
 " Match a filetype pattern, or an exact buffer name.
 function! s:check_buf_ft(name, nr) abort
     return getwinvar(a:nr, '&filetype') =~# a:name || bufname(winbufnr(a:nr)) ==# a:name
@@ -55,7 +56,10 @@ function! s:resize_vista(tab, timer) abort
         call win_execute(tree.winid, 'resize ' . height)
     endif
 endfunction
-augroup leovim_sidebar
+function! s:resize_sidebar_width(winid, timer) abort
+    call win_execute(a:winid, 'vertical resize ' . get(g:, 'sidebar_width', 36))
+endfunction
+    autocmd FileType vista,aerial,tagbar,fern,NvimTree,netrw call timer_start(0, function('s:resize_sidebar_width', [win_getid()]))
     autocmd FileType vista* call timer_start(0, function('s:resize_vista', [tabpagenr()]))
 augroup END
 if pack#installed('vista.vim') && g:ctags_type =~ 'Universal'

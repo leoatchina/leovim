@@ -1,5 +1,5 @@
-if v:version <= 703 || v:version == 704 && !has('patch399')
-    echoe 'vim 7.4.399 is at least required when using leovim.'
+if v:version < 704 || v:version == 704 && !has('patch-7.4.1578')
+    echoe 'Vim 7.4.1578+ is required when using leovim.'
     finish
 elseif has('nvim') && !has('nvim-0.12')
     echoe 'Neovim 0.12+ is required.'

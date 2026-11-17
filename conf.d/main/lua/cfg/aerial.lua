@@ -4,8 +4,8 @@ require("aerial").setup({
   layout = {
     default_direction = "prefer_left",
     resize_to_content = false,
-    max_width = { 60, 0.4 },
-    min_width = 35,
+    max_width = { 36, 1 },
+    min_width = 36,
   },
   keymaps = {
     ["<M-q>"] = "actions.close",

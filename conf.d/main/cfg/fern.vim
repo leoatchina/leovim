@@ -2,7 +2,6 @@
 augroup leovim_fern
     autocmd!
 augroup END
-let g:sidebar_width = get(g:, 'sidebar_width', 36)
 function! FernOpen(type, ...) abort
     if !get(a:, 1, 0) && exists(':SymbolTreeClose') == 2
         silent! SymbolTreeClose

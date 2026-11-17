@@ -4,7 +4,7 @@ require('nvim-tree').setup({
   view = {
     side = 'left',
     width = function()
-      return vim.g.sidebar_width or 40
+      return vim.g.sidebar_width or 36
     end,
     centralize_selection = true,
   },
