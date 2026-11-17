@@ -2,7 +2,7 @@
 " R & python
 " --------------------------
 let s:R_cmd = get(g:, 'R_exe', utils#is_win() ? 'R.exe' : 'R')
-let g:R_exe = empty(s:R_cmd) ? '' : utils#expand(exepath(s:R_cmd))
+let g:R_exe = empty(s:R_cmd) ? '' : utils#path(exepath(s:R_cmd))
 if has('nvim') && pack#get('jupynium') && g:python_version > 3.07
     PackAdd 'kiyoon/jupynium.nvim', {'do': get(g:, 'jupynium_install', 'pip3 install --user .'), 'lua': 'cfg.jupynium', 'vim': 'jupynium'}
 endif
@@ -47,16 +47,16 @@ if pack#get('c')
         PackAdd 'skywind3000/vim-cppman', {'for': g:c_filetypes}
     endif
 endif
-if pack#get('clangd') && executable(utils#expand(get(g:, 'clangd_exe', 'clangd')))
-    let g:clangd_exe = utils#expand(exepath(get(g:, 'clangd_exe', 'clangd')))
+if pack#get('clangd') && executable(utils#path(get(g:, 'clangd_exe', 'clangd')))
+    let g:clangd_exe = utils#path(exepath(get(g:, 'clangd_exe', 'clangd')))
 else
     let g:clangd_exe = ''
 endif
 " --------------------------
 " rust
 " --------------------------
-if executable(utils#expand(get(g:, 'cargo_exe', 'cargo')))
-    let g:cargo_exe = utils#expand(exepath(get(g:, 'cargo_exe', 'cargo')))
+if executable(utils#path(get(g:, 'cargo_exe', 'cargo')))
+    let g:cargo_exe = utils#path(exepath(get(g:, 'cargo_exe', 'cargo')))
 else
     let g:cargo_exe = ''
 endif
@@ -71,8 +71,8 @@ endif
 " --------------------------
 " go
 " --------------------------
-if executable(utils#expand(get(g:, 'gobin_exe', 'go')))
-    let g:gobin_exe = utils#expand(exepath(get(g:, 'gobin_exe', 'go')))
+if executable(utils#path(get(g:, 'gobin_exe', 'go')))
+    let g:gobin_exe = utils#path(exepath(get(g:, 'gobin_exe', 'go')))
 else
     let g:gobin_exe = ''
 endif

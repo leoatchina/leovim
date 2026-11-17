@@ -53,7 +53,7 @@ function utils.trim(str)
 end
 
 function utils.expand_path(path, ...)
-  return fn['utils#expand'](path, ...)
+  return fn['utils#path'](path, ...)
 end
 
 -- System detection functions (using utils#)

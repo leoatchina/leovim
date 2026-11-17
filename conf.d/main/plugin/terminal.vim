@@ -10,7 +10,7 @@ tmap <expr><C-r> '<C-\><C-n>"'.nr2char(getchar()).'pi'
 " open terminal
 " --------------------------
 if has('nvim')
-    command! TermPackD tabe | call termopen([&shell], {'cwd': utils#expand('~/.leovim.d')})
+    command! TermPackD tabe | call termopen([&shell], {'cwd': utils#path('~/.leovim.d')})
     nnoremap <silent><M-h>D :TermPackD<Cr>i
 else
     nnoremap <silent><M-h>D :tab terminal<CR>cd ~/.leovim.d<tab><CR>

@@ -110,7 +110,7 @@ function! debug#watch() range
         endif
     else
         " Handle normal mode (word under cursor)
-        let l:selected_text = utils#expand('<cword>')
+        let l:selected_text = utils#path('<cword>')
     endif
     " Trim whitespace
     let l:selected_text = utils#trim(l:selected_text)

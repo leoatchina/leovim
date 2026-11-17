@@ -2,7 +2,7 @@
 " vimspector debug tool
 " ---------------------------------
 let g:vimspector_enable_auto_hover = 0
-let g:vimspector_base_dir = utils#expand("~/.leovim.d/vimspector")
+let g:vimspector_base_dir = utils#path("~/.leovim.d/vimspector")
 " load template
 if pack#planned_fzf()
     function! ReadVimspectorTemplate(template_file) abort

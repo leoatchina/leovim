@@ -126,6 +126,9 @@ for [settingname, dirname] in items(dir_list)
     endif
     exec "set " . settingname . "=" . fnameescape(dir)
 endfor
+" keep netrw history out of rtp dirs: rtp^=$INIT_DIR makes conf.d/init the
+" first writable candidate, which would collect a .netrwhist in the repo
+let g:netrw_home = $HOME . '/.vim'
 if has('nvim')
     execute 'set shadafile=' . fnameescape($HOME . '/.vim/shada.main')
     lua require('utils')

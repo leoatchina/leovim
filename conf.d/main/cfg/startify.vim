@@ -38,9 +38,9 @@ let g:startify_commands = [
             \ {'V': ['基本信息', 'version']},
             \ ]
 if has('nvim')
-    let g:startify_session_dir = utils#expand("~/.vim/session.nvim")
+    let g:startify_session_dir = utils#path("~/.vim/session.nvim")
 else
-    let g:startify_session_dir = utils#expand("~/.vim/session.vim")
+    let g:startify_session_dir = utils#path("~/.vim/session.vim")
 endif
 if !isdirectory(g:startify_session_dir)
     silent! call mkdir(g:startify_session_dir, "p")

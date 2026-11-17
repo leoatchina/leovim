@@ -22,9 +22,9 @@ elseif pack#planned_blink()
     PackAdd 'Saghen/blink.cmp', {'branch': 'main', 'deps': ['blink.lib', 'friendly-snippets', 'blink-cmp-deps'], 'lua': 'cfg.blink'}
 elseif pack#planned_coc()
     if get(g:, 'coc_install_release', 0)
-        PackAdd 'neoclide/coc.nvim', {'branch': 'release', 'dir': utils#expand("~/.leovim.d/coc/release"), 'vim': 'coc'}
+        PackAdd 'neoclide/coc.nvim', {'branch': 'release', 'dir': utils#path("~/.leovim.d/coc/release"), 'vim': 'coc'}
     else
-        PackAdd 'neoclide/coc.nvim', {'branch': 'master', 'do': 'npm ci', 'dir': utils#expand("~/.leovim.d/coc/master"), 'vim': 'coc'}
+        PackAdd 'neoclide/coc.nvim', {'branch': 'master', 'do': 'npm ci', 'dir': utils#path("~/.leovim.d/coc/master"), 'vim': 'coc'}
     endif
     PackAdd 'coc-fzf', {'deps': 'coc.nvim', 'vim': 'coc'}
 endif
@@ -118,9 +118,9 @@ endif
 if exists('*systemlist') && (has('patch-7.4.1304') || has('nvim'))
     PackAdd 'junegunn/fzf.vim', {'deps': 'fzf', 'vim': 'fzf'}
     if utils#is_win()
-        PackAdd 'junegunn/fzf', {'do': 'Powershell ./install.ps1 --all', 'dir': utils#expand('$HOME\\.local\\fzf'), 'vim': 'fzf'}
+        PackAdd 'junegunn/fzf', {'do': 'Powershell ./install.ps1 --all', 'dir': utils#path('$HOME\\.local\\fzf'), 'vim': 'fzf'}
     else
-        PackAdd 'junegunn/fzf', {'do': './install --all', 'dir': utils#expand('~/.local/fzf'), 'vim': 'fzf'}
+        PackAdd 'junegunn/fzf', {'do': './install --all', 'dir': utils#path('~/.local/fzf'), 'vim': 'fzf'}
     endif
     PackAdd 'fzf-registers', {'deps': 'fzf.vim'}
     PackAdd 'fzf-tabs', {'deps': 'fzf.vim'}

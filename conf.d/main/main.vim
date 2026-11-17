@@ -168,8 +168,8 @@ endif
 " --------------------------
 if utils#is_win()
     if get(g:, 'leovim_loaded', 0) == 0
-        let local_bin = utils#expand("$HOME/.local/bin")
-        let tools_bin = utils#expand("$HOME/.leovim.windows")
+        let local_bin = utils#path("$HOME/.local/bin")
+        let tools_bin = utils#path("$HOME/.leovim.windows")
         if isdirectory(local_bin) && $PATH !~ local_bin
             let $PATH = local_bin . ';' . $PATH
         endif
@@ -256,7 +256,7 @@ if utils#is_win() && pack#get('tags') || utils#is_unix()
     endif
     " gtags must be set based on ctags
     if utils#is_win()
-        let $GTAGSCONF = utils#expand($HOME . "/.leovim.windows/gtags/share/gtags/gtags.conf")
+        let $GTAGSCONF = utils#path($HOME . "/.leovim.windows/gtags/share/gtags/gtags.conf")
     endif
     if executable('gtags') && get(g:, 'ctags_type', '') != '' && exists('$GTAGSCONF') && filereadable($GTAGSCONF)
         let s:gtags_version = matchstr(utils#system_cached('gtags --version'), '\v\zs\d+\.\d+\.\d+\ze')
@@ -307,7 +307,7 @@ nnoremap <M-Z> :setlocal list! list?<Cr>
 " ------------------------------
 " set mason PATH
 " ------------------------------
-let mason_bin = utils#expand('~/.leovim.d/mason/bin')
+let mason_bin = utils#path('~/.leovim.d/mason/bin')
 if !pack#planned_mason() && !get(g:, 'leovim_loaded', 0) && isdirectory(mason_bin)
     if utils#is_win()
         let $PATH = mason_bin . ';' . $PATH

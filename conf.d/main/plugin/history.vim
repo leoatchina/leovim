@@ -117,7 +117,7 @@ function! s:recent_project_files()
         endif
     endfor
     let old_files = fzf#vim#_uniq(map(old_files, 'fnamemodify(v:val, ":~:.")'))
-    let options = ['--header-lines', !empty(utils#expand('%')), '--ansi', '--prompt', 'ProjectMru> ']
+    let options = ['--header-lines', !empty(utils#path('%')), '--ansi', '--prompt', 'ProjectMru> ']
     let options += ['--expect', join(keys(get(g:, 'fzf_action', ['ctrl-x', 'ctrl-v', 'ctrl-t'])), ',')]
     let options += ['--preview-window', get(get(g:, 'fzf_vim'), 'preview_window', ['right,45%'])[0] . ',+{2}-/2']
     let options = fzf#vim#with_preview({'options': options, 'placeholder': ' {1}'}).options

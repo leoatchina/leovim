@@ -113,6 +113,6 @@ function! git#relative_path() abort
     if gitroot != '' && len(abspath) > len(gitroot)
         return abspath[len(gitroot)+1:]
     else
-        return utils#expand("%:t", 1)
+        return utils#path("%:t", 1)
     endif
 endfunction

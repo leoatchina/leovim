@@ -1,5 +1,5 @@
 setlocal commentstring=//\ %s
-command! CDM cd %:h | exec 'cd' fnameescape(fnamemodify(findfile("pom.xml", utils#escape(utils#expand('%:p:h'), ' ') . ";"), ':h'))
+command! CDM cd %:h | exec 'cd' fnameescape(fnamemodify(findfile("pom.xml", utils#escape(utils#path('%:p:h'), ' ') . ";"), ':h'))
 nnoremap <buffer> cdm :CDM<CR>
 inoremap <buffer>!! !=
 if pack#installed('nvim-java')

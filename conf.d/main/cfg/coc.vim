@@ -1,12 +1,12 @@
 " ----------------------------
 " set coc data $PATH
 " ----------------------------
-let g:coc_config_home = utils#expand("$CFG_DIR")
+let g:coc_config_home = utils#path("$CFG_DIR")
 let g:coc_fzf_location_delay = 100
 " ----------------------------
 " Disable file with size > 1MB
 " ----------------------------
-autocmd BufAdd * if getfsize(utils#expand('<afile>')) > 1024*1024 |
+autocmd BufAdd * if getfsize(utils#path('<afile>')) > 1024*1024 |
             \ let b:coc_enabled=0 |
             \ endif
 " ------------------------

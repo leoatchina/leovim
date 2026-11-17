@@ -62,7 +62,7 @@ if pack#planned('vim-vsnip')
         nnoremap <silent><M-h>s :FzfFiles ~/.leovim/conf.d/snippets<Cr>
     endif
     if pack#installed_coc()
-        call coc#config("snippets.userSnippetsDirectory", utils#expand("~/.leovim/conf.d/snippets"))
+        call coc#config("snippets.userSnippetsDirectory", utils#path("~/.leovim/conf.d/snippets"))
         let g:coc_snippet_next = "<C-f>"
         let g:coc_snippet_prev = "<C-b>"
         smap <silent><expr><C-f> coc#expandableOrJumpable() ? "\<C-r>=coc#rpc#request('doKeymap', ['snippets-expand-jump',''])\<CR>" : "\<C-o>A"
@@ -70,7 +70,7 @@ if pack#planned('vim-vsnip')
         smap <silent><expr><C-b> vsnip#jumpable(-1) ? '<Plug>(vsnip-jump-prev)' : "\<C-o>I"
         smap <silent><expr><C-f> vsnip#jumpable(1)  ? '<Plug>(vsnip-jump-next)' : "\<C-o>A"
     endif
-    let g:vsnip_snippet_dir = utils#expand("~/.leovim/conf.d/snippets")
+    let g:vsnip_snippet_dir = utils#path("~/.leovim/conf.d/snippets")
     nnoremap <M-h>n :VsnipOpen<Cr>
 endif
 " -----------------------

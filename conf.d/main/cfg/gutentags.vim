@@ -88,7 +88,7 @@ if pack#planned('gutentags_plus')
     endif
     " leaderfgtags
     if pack#planned_leaderf() && utils#is_unix()
-        let g:Lf_Gtags = utils#expand(exepath('gtags'))
+        let g:Lf_Gtags = utils#path(exepath('gtags'))
         let g:Lf_Gtagsconf = $GTAGSCONF
         let g:Lf_Gtagslabel = get(g:, 'Lf_Gtagslabel', $GTAGSLABEL)
         let g:Lf_GtagsGutentags = 1

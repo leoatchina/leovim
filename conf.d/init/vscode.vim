@@ -8,7 +8,7 @@ xnoremap <C-c> <Cmd>lua require('vscode-neovim').action('editor.action.clipboard
 nnoremap <C-s> <Cmd>lua require('vscode-neovim').action('workbench.action.files.save')<CR>
 nnoremap <C-h> <Cmd>lua require('vscode-neovim').action("editor.action.startFindReplaceAction")<CR>
 nnoremap <C-n> <Cmd>lua require('vscode-neovim').action("editor.action.addSelectionToNextFindMatch")<CR>
-nnoremap s<Cr> <Cmd>lua require('vscode-neovim').action('workbench.action.findInFiles', {args = {query = vim.fn['utils#expand']('<cword>')}})<CR>
+nnoremap s<Cr> <Cmd>lua require('vscode-neovim').action('workbench.action.findInFiles', {args = {query = vim.fn['utils#path']('<cword>')}})<CR>
 nnoremap <C-a> <Cmd>lua require('vscode-neovim').action("editor.action.selectAll")<Cr>
 xnoremap <C-x> <Cmd>call VSCodeNotifyVisual("editor.action.clipboardCutAction", 1)<Cr>
 nnoremap <C-x> x
@@ -71,7 +71,7 @@ function! s:split(...) abort
     let file = exists('a:2') ? a:2 : ''
     call VSCodeCall(direction ==# 'h' ? 'workbench.action.splitEditorDown' : 'workbench.action.splitEditorRight')
     if !empty(file)
-        call VSCodeExtensionNotify('open-file', utils#expand(file), 'all')
+        call VSCodeExtensionNotify('open-file', utils#path(file), 'all')
     endif
 endfunction
 function! s:splitNew(...)

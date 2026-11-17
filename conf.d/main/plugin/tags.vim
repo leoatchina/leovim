@@ -21,7 +21,7 @@ nnoremap <silent>sm :MatchupWhereAmI??<Cr>
 if get(g:, 'ctags_type', '') != ''
     let lst = g:root_patterns + ['lib', '.cache', 'package-lock.json']
     if utils#is_win()
-        let s:fzf_tags_command = utils#expand("~/.leovim.windows/tools/ctags.exe")
+        let s:fzf_tags_command = utils#path("~/.leovim.windows/tools/ctags.exe")
     else
         let s:fzf_tags_command = 'ctags'
     endif
@@ -297,7 +297,7 @@ nnoremap <silent>sh :call tags#usage_search("first")<Cr>
 " vim-gutentags
 " -------------------------------
 set tags=./tags;,tags,./.tags;,.tags
-let g:Lf_CacheDirectory = utils#expand("~/.vim", 1)
+let g:Lf_CacheDirectory = utils#path("~/.vim", 1)
 let g:gutentags_cache_dir = g:Lf_CacheDirectory . '/LeaderF/gtags'
 if !isdirectory(g:gutentags_cache_dir)
     silent! call mkdir(g:gutentags_cache_dir, 'p')

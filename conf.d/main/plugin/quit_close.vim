@@ -58,7 +58,7 @@ function! s:confirm_quit(type) abort
         endif
         return
     " 空文件或被忽略的文件直接退出
-    elseif (&ft == '' || utils#expand('%') == '' || utils#is_ignored()) && a:type == 0
+    elseif (&ft == '' || utils#path('%') == '' || utils#is_ignored()) && a:type == 0
         q!
         return
     endif

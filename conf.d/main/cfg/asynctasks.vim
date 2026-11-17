@@ -22,7 +22,7 @@ function! asynctasks#tasks_open(...)
             tabe ~/.leovim/conf.d/tasks/tasks_common.ini
         endif
     else
-        call mkdir(utils#expand("$HOME/.leovim.d/tasks"), "p")
+        call mkdir(utils#path("$HOME/.leovim.d/tasks"), "p")
         tabe ~/.leovim.d/tasks/tasks.ini
         if &columns > &lines * 3
             vsplit ~/.leovim/conf.d/tasks/tasks_example.ini

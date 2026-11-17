@@ -146,10 +146,10 @@ endif
 " open or add file
 " --------------------------
 function! s:open_or_create_file(file, ...) abort
-    let file = utils#expand(a:file, 1)
+    let file = utils#path(a:file, 1)
     if filereadable(file)
         try
-            execute "tabe " . file
+            execute "tabe " . fnameescape(file)
             return 1
         catch /.*/
             call preview#errmsg("Could not open file " . a:file)
