@@ -103,15 +103,6 @@ function! fern_preview#close() abort
   call s:win.close()
 endfunction
 
-function! s:scroll(lines) abort
-  if !s:win.is_visible()
-    return
-  endif
-  let winid = s:win.get_winid()
-  let info = s:Window.info(winid)
-  call s:Window.scroll(winid, info.topline + a:lines)
-endfunction
-
 function! fern_preview#half_down() abort
   if !s:win.is_visible()
     return
@@ -128,14 +119,6 @@ function! fern_preview#half_up() abort
   let winid = s:win.get_winid()
   let info = s:Window.info(winid)
   call s:Window.scroll(winid, info.topline - info.height / 2)
-endfunction
-
-function! fern_preview#scroll_down() abort
-  call s:scroll(1)
-endfunction
-
-function! fern_preview#scroll_up() abort
-  call s:scroll(-1)
 endfunction
 
 function! fern_preview#width_default_func() abort
