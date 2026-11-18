@@ -173,9 +173,19 @@ if pack#installed_leaderf() && executable('rg')
     nnoremap <nowait><C-f>a :Leaderf rg --bottom --no-ignore --append --cword
     xnoremap <nowait><C-f>a :<C-u>Leaderf rg --bottom --no-ignore --append "<C-r>=utils#get_visual()<Cr>"
     nnoremap <nowait><C-f>i :LeaderfRgInteractive<Cr>
+    " Keep source/config dotfiles searchable, but skip dependency caches and generated output.
     let g:Lf_RgConfig = [
                 \ "--max-columns=10000",
-                \ "--glob=!{.git,.svn,.hg,.project,.vscode,.idea,.vim}",
+                \ "--glob=!{.git,.svn,.hg,.bzr,.project,.vscode,.idea,.vim}",
+                \ "--glob=!{.npm,.yarn,.pnpm-store,.cache,.aider*,.hermes,.omp,.pi}",
+                \ "--glob=!{node_modules,__pycache__,.pytest_cache,.mypy_cache,.ruff_cache}",
+                \ "--glob=!{.venv,venv,miniconda3,anaconda3}",
+                \ "--glob=!{.tox,.nox,.eggs,*.egg-info,.gradle,.m2}",
+                \ "--glob=!{build,dist,target,coverage,.coverage,htmlcov,.nyc_output}",
+                \ "--glob=!{.next,.nuxt,.output,.svelte-kit,.turbo,.parcel-cache}",
+                \ "--glob=!{*.pyc,*.pyo,*.o,*.obj,*.class,*.dll,*.so,*.dylib,*.exe}",
+                \ "--glob=!{*.zip,*.tar,*.tar.gz,*.tgz,*.7z,*.rar,*.sqlite,*.sqlite3,*.db}",
+                \ "--glob=!{*.log,*.swp,*.swo,*~,.DS_Store,Thumbs.db}",
                 \ "--hidden"
                 \ ]
     let g:Lf_RgStorePattern = "e"
