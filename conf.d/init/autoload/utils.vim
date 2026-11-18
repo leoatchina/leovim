@@ -424,10 +424,14 @@ function! s:autoclose(check_last_win) abort
     let bt = tolower(getbufvar(winbufnr(nr), '&bt'))
     if a:check_last_win == 0
         return ft == '' || s:is_autoclose_window(nr)
-    elseif winnr("$") == 2
-        return s:is_autoclose_window(1) && s:is_autoclose_window(2)
-    elseif winnr("$") <= 1
-        return s:is_autoclose_window(nr)
+    elseif winnr('$') <= 2
+        let sidebar_ft = ['fern', 'nvimtree', 'aerial', 'vista', 'vista_kind', 'netrw', 'tagbar']
+        for win in range(1, winnr('$'))
+            if index(sidebar_ft, tolower(getbufvar(winbufnr(win), '&ft'))) < 0
+                return 0
+            endif
+        endfor
+        return 1
     else
         return 0
     endif
