@@ -107,7 +107,7 @@ function! s:dap_or_floaterm(type)
             call GoToDAPWindows("DAP Breakpoints")
             wincmd k
         endif
-    elseif a:type == "repl"
+    elseif index(['console', 'repl'], a:type) >= 0
         FloatermToggle
     elseif a:type == "element"
         TermNewOrFzfList
