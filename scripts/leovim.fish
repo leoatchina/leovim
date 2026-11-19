@@ -1,7 +1,6 @@
 # ------------------------------------------------------------------------
 # fish 版 configrc —— 与 scripts/configrc (bash) 功能对齐
-# 由 install.sh rc 步骤在登录 shell 为 fish 时复制为 ~/.configrc，
-# 并在 ~/.config/fish/config.fish 末尾追加 `source ~/.configrc`
+# 由 install.sh 在登录 shell 为 fish 时复制到 ~/.config/fish/conf.d/leovim.fish（自动加载）
 # ------------------------------------------------------------------------
 
 function command_exists --description "check commands exist"

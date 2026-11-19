@@ -116,7 +116,7 @@ cp_n $APP_PATH/scripts/inputrc $HOME/.inputrc
 # configrc: fish 登录 shell 走 conf.d 自动加载，其余 shell 用 ~/.configrc（bashrc/zshrc source）
 if [ "$(basename "${SHELL:-}")" = "fish" ]; then
     mkdir -p $HOME/.config/fish/conf.d
-    cp_n $APP_PATH/scripts/configrc.fish $HOME/.config/fish/conf.d/leovim.fish
+    cp_n $APP_PATH/scripts/leovim.fish $HOME/.config/fish/conf.d/leovim.fish
 else
     cp_n $APP_PATH/scripts/configrc $HOME/.configrc
 fi
@@ -207,7 +207,7 @@ if [ $# -gt 0 ]; then
         if [ "$(basename "${SHELL:-}")" = "fish" ]; then
             # fish 登录 shell：只装 fish 版 configrc 到 conf.d（自动加载，不改 config.fish）
             mkdir -p $HOME/.config/fish/conf.d
-            cp_n $APP_PATH/scripts/configrc.fish $HOME/.config/fish/conf.d/leovim.fish
+            cp_n $APP_PATH/scripts/leovim.fish $HOME/.config/fish/conf.d/leovim.fish
             success "fish configrc installed to ~/.config/fish/conf.d/leovim.fish."
             exit 0
         elif [ $os == 'linux' ]; then
