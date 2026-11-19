@@ -78,67 +78,70 @@ endif
 " ------------------------
 " mapleader
 " ------------------------
-let g:mapleader = ' '
-let g:maplocalleader = '\'
+let g:mapleader = get(g:, 'mapleader', ' ')
+let g:maplocalleader = get(g:, 'maplocalleader', '\')
 " -----------------------------------
 " filetypes definition
 " -----------------------------------
 let g:c_filetypes = get(g:, 'c_filetypes', ["c", "cpp", "objc", "objcpp", "cuda"])
-let g:web_filetypes = get(g:, 'web_filetypes', ['php', 'html', 'css', 'scss', 'wxss', 'wxml', 'xml', 'toml', 'javascript', 'typescript', 'vue'])
+let g:web_filetypes = get(g:, 'web_filetypes', ['php', 'html', 'css', 'scss', 'wxss', 'wxml', 'xml', 'javascript', 'typescript', 'vue'])
 " -----------------------------------
 " pattern
 " -----------------------------------
-let g:todo_patterns = "(TODO|FIXME|WARN|ERROR|BUG)"
-let g:note_patterns = "(NOTE|XXX|HINT|ETC|HELPME|COMMENTED|NOTUSED|STEP|In\\[\\d\*\\])"
+let g:todo_patterns = get(g:, 'todo_patterns', '(TODO|FIXME|WARN|ERROR|BUG)')
+let g:note_patterns = get(g:, 'note_patterns', '(NOTE|XXX|HINT|ETC|HELPME|COMMENTED|NOTUSED|STEP|In\[\d*\])')
 " Makefile/CMakeLists.txt deliberately excluded: they also live in subdirs
 " and get_root_dir walks upward, so the nearest ancestor wins wrongly
 let g:root_patterns = get(g:, 'root_patterns', [".git", ".svn", ".hg", ".bzr", ".root", ".vim", ".idea", ".vscode", "node_modules", "package.json", "pom.xml", "build.gradle", "tsconfig.json", "pyproject.toml", "setup.py", "requirements.txt", "Cargo.toml", "go.mod"])
 " --------------------------
 " init directories
 " --------------------------
-let s:dir_list = {
-            \ 'backupdir': '~/.vim/backup',
-            \ 'viewdir':   '~/.vim/views',
-            \ 'directory': '~/.vim/swap',
-            \ }
-if has('persistent_undo')
-    if has('nvim')
-        let s:dir_list['undodir'] = '~/.vim/fundo'
-    else
-        let s:dir_list['undodir'] = '~/.vim/undo'
+" vscode-neovim owns persistence itself; skip backup/view/swap/undo/shada dirs
+if !utils#is_vscode()
+    let s:dir_list = {
+                \ 'backupdir': '~/.vim/backup',
+                \ 'viewdir':   '~/.vim/views',
+                \ 'directory': '~/.vim/swap',
+                \ }
+    if has('persistent_undo')
+        if has('nvim')
+            let s:dir_list['undodir'] = '~/.vim/fundo'
+        else
+            let s:dir_list['undodir'] = '~/.vim/undo'
+        endif
     endif
-endif
-for [s:settingname, s:dirname] in items(s:dir_list)
-    let s:dir = substitute(expand(s:dirname), '[/\\]\+$', '', '')
-    if !isdirectory(s:dir)
-        try
-            call mkdir(s:dir, "p")
-        catch
-            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
-            continue
-        endtry
+    for [s:settingname, s:dirname] in items(s:dir_list)
+        let s:dir = substitute(expand(s:dirname), '[/\\]\+$', '', '')
         if !isdirectory(s:dir)
-            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
-            continue
+            try
+                call mkdir(s:dir, "p")
+            catch
+                echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
+                continue
+            endtry
+            if !isdirectory(s:dir)
+                echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
+                continue
+            endif
         endif
-    endif
-    if s:settingname ==# 'viewdir'
-        let &viewdir = s:dir
-    elseif s:settingname ==# 'backupdir' || s:settingname ==# 'directory'
-        execute 'let &' . s:settingname . ' = escape(s:dir, ",") . "//"'
-    else
-        execute 'let &' . s:settingname . ' = escape(s:dir, ",")'
-        if s:settingname ==# 'undodir'
-            set undofile
+        if s:settingname ==# 'viewdir'
+            let &viewdir = s:dir
+        elseif s:settingname ==# 'backupdir' || s:settingname ==# 'directory'
+            execute 'let &' . s:settingname . ' = escape(s:dir, ",") . "//"'
+        else
+            execute 'let &' . s:settingname . ' = escape(s:dir, ",")'
+            if s:settingname ==# 'undodir'
+                set undofile
+            endif
         endif
+    endfor
+    " keep netrw history out of rtp dirs: rtp^=$LEOVIM_INIT_DIR makes conf.d/init
+    " the first writable candidate, which would collect a .netrwhist in the repo
+    let g:netrw_home = expand('~/.vim')
+    " honor `-i NONE` and custom `-i` shada files passed on the command line
+    if has('nvim') && empty(&shadafile)
+        execute 'set shadafile=' . fnameescape(expand('~/.vim/shada.main'))
     endif
-endfor
-" keep netrw history out of rtp dirs: rtp^=$LEOVIM_INIT_DIR makes conf.d/init the
-" first writable candidate, which would collect a .netrwhist in the repo
-let g:netrw_home = expand('~/.vim')
-" honor `-i NONE` and custom `-i` shada files passed on the command line
-if has('nvim') && empty(&shadafile)
-    execute 'set shadafile=' . fnameescape(expand('~/.vim/shada.main'))
 endif
 " --------------------------------------------------------
 " To Agent: 下面的 F1-F12是特地设计的，不要再当作有问题
@@ -188,28 +191,29 @@ nnoremap <expr>j (v:count > 1 ? "m'" . v:count : '') . 'gj'
 " search and jump list
 " --------------------------
 nnoremap <Bs> :set nohlsearch! nohlsearch?<Cr>
-nnoremap <Cr> <C-i>
-augroup leovim_init
-    autocmd!
-    autocmd CmdwinEnter * nnoremap <buffer><Cr> <Cr>
-augroup END
+" passthrough <Cr> in quickfix/prompt windows and the cmdline window;
+" bare || can't appear in an <expr> rhs ('|' splits commands), hence a function
+function! s:cr_passthrough() abort
+    return index(['quickfix', 'prompt'], &buftype) >= 0 || !empty(getcmdwintype())
+endfunction
+nnoremap <expr><Cr> <SID>cr_passthrough() ? "\<Cr>" : "\<C-i>"
 nnoremap gb 2g;I
 " --------------------------
 " case conversion and screen positioning
 " --------------------------
-nnoremap ZU m1gUiw`1
-nnoremap ZD m1guiw`1
+nnoremap <silent>ZU :<C-u>call utils#convert_word_case('gU')<Cr>
+nnoremap <silent>ZD :<C-u>call utils#convert_word_case('gu')<Cr>
 nnoremap ZT zt
 " --------------------------
 " command-line editing
 " --------------------------
-cmap <C-a> <Home>
-cmap <C-e> <End>
+cnoremap <C-a> <Home>
+cnoremap <C-e> <End>
 " Completion backends may override this; native menus still use Ctrl-e to cancel.
-imap <silent><C-a> <C-o>I
-imap <expr><C-e> pumvisible() ? "\<C-e>" : "\<C-o>A"
-imap <expr><C-b> pumvisible() ? "\<C-b>" : "\<C-o>I"
-imap <expr><C-f> pumvisible() ? "\<C-f>" : "\<C-o>A"
+inoremap <silent><C-a> <C-o>I
+inoremap <expr><C-e> pumvisible() ? "\<C-e>" : "\<C-o>A"
+inoremap <expr><C-b> pumvisible() ? "\<PageUp>" : "\<C-o>I"
+inoremap <expr><C-f> pumvisible() ? "\<PageDown>" : "\<C-o>A"
 " --------------------------
 " line start and end
 " --------------------------
@@ -230,15 +234,13 @@ onoremap g_ $
 " --------------------------
 " Leave insert mode, append a semicolon, and return to insert mode.
 inoremap <silent><C-j> <C-\><C-n>:call utils#move_to_end_and_add_semicolon()<CR>
-" Trim trailing whitespace from the current line.
+" Trim trailing whitespace in the whole buffer.
 nnoremap <silent>d<space> :call utils#trim_whitespace()<Cr>
 " ------------------------
 " open_in_other_editor
 " ------------------------
-if has('nvim')
-    command! OpenInOther call utils#open_in_other()
-    nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
-endif
+command! OpenInOther call utils#open_in_other()
+nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
 " ------------------------
 " open url/file under cursor
 " ------------------------

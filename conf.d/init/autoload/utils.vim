@@ -227,18 +227,25 @@ function! utils#escape(param, ...) abort
 endfunction
 
 function! utils#trim_whitespace() abort
-    let _s=@/
+    if !&modifiable
+        return
+    endif
     let l = line(".")
     let c = col(".")
-    " do the business:
-    %s/\s\+$//e
-    " clean up: restore previous search history, and cursor position
-    let @/=_s
+    " keeppatterns keeps %s out of the search history
+    keeppatterns %s/\s\+$//e
     call cursor(l, c)
 endfunction
 
 function! utils#get_cword() abort
     return expand('<cword>')
+endfunction
+
+" change case of word under cursor without touching marks or the jumplist
+function! utils#convert_word_case(op) abort
+    let l:view = winsaveview()
+    execute 'normal! ' . a:op . 'iw'
+    call winrestview(l:view)
 endfunction
 
 function! s:char2byte(str, charidx) abort
@@ -340,6 +347,8 @@ function! utils#move_to_end_and_add_semicolon() abort
     else
         normal! a
     endif
+    " return to insert mode at end of line
+    startinsert!
 endfunction
 
 function! utils#enhance_search() range
@@ -575,7 +584,7 @@ function! utils#open_in_other() abort
         endif
         return
     endif
-    silent! execute '!' . opener . ' ' . target
+    silent! execute '!' . shellescape(opener) . ' ' . target
 endfunction
 
 function! s:get_cursor_pos(text, col) abort
@@ -606,12 +615,21 @@ function! s:get_cursor_pos(text, col) abort
 endfunction
 
 function! utils#open_link(text, col) abort
-    let l:url = textobj#uri#open_uri()
-    redraw!
-    if exists('l:url') && len(l:url)
-        echom 'Opening "' . l:url . '"'
-        return
-    elseif a:text == ''
+    if exists('*textobj#uri#open_uri')
+        let l:url = textobj#uri#open_uri()
+        redraw!
+        if exists('l:url') && len(l:url)
+            echom 'Opening "' . l:url . '"'
+            return
+        endif
+    elseif has('nvim')
+        " fall back to the builtin OS handler for the URL/file under cursor
+        if expand('<cfile>') !=# ''
+            lua vim.ui.open(vim.fn.expand('<cfile>'))
+            return
+        endif
+    endif
+    if a:text == ''
         echom "No file under cursor"
         return
     endif
