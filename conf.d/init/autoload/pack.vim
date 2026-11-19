@@ -97,7 +97,7 @@ function! pack#installed_fzf() abort
     return pack#installed('fzf', 'fzf.vim')
 endfunction
 
-function! pack#installed_leaderf()
+function! pack#installed_leaderf() abort
     return pack#installed('LeaderF')
 endfunction
 
@@ -224,7 +224,7 @@ function! pack#declare(plugin, ...) abort
     if !has('nvim') && !empty(nvim_extras)
         echoerr 'PackAdd init/lua are Neovim-only: ' . key_name
     endif
-    if has_key(extras, 'vim') && (type(extras.vim) != v:t_string || empty(extras.vim))
+    if has_key(extras, 'vim') && (type(extras.vim) != type('') || empty(extras.vim))
         echoerr 'PackAdd: vim must be a non-empty string: ' . key_name
     endif
     call pack#register(key_name, extras)
@@ -250,9 +250,9 @@ endfunction
 function! pack#register(name, extras) abort
     let extras = copy(a:extras)
     if has_key(extras, 'deps')
-        if type(extras.deps) == v:t_string
+        if type(extras.deps) == type('')
             let extras.deps = [extras.deps]
-        elseif type(extras.deps) == v:t_list
+        elseif type(extras.deps) == type([])
             let extras.deps = copy(extras.deps)
         else
             throw 'PackAdd: deps must be a string or list of strings: ' . a:name
@@ -383,7 +383,7 @@ endfunction
 
 
 function! pack#load_raw(plugins) abort
-    let plugins = type(a:plugins) == v:t_list ? a:plugins : [a:plugins]
+    let plugins = type(a:plugins) == type([]) ? a:plugins : [a:plugins]
     let unloaded = filter(copy(plugins), '!pack#loaded(v:val)')
     if empty(unloaded)
         return 1
@@ -437,10 +437,10 @@ function! s:validate_on_regex(pattern, plugin) abort
 endfunction
 
 function! pack#register_on(plugin, value) abort
-    let values = type(a:value) == v:t_list ? copy(a:value) : [a:value]
+    let values = type(a:value) == type([]) ? copy(a:value) : [a:value]
     let plug_exact = []
     for value in values
-        if type(value) != v:t_string || empty(value)
+        if type(value) != type('') || empty(value)
             throw printf('PackAdd: on for %s must be a string or string list', a:plugin)
         endif
         let is_map = stridx(value, '<Plug>') == 0
@@ -500,38 +500,54 @@ endfunction
 
 function! s:add_on_value(plugin, value) abort
     let current = get(g:plugs[a:plugin], 'on', [])
-    let current = type(current) == v:t_list ? current : [current]
+    let current = type(current) == type([]) ? current : [current]
     if index(current, a:value) < 0
         call add(current, a:value)
     endif
     let g:plugs[a:plugin].on = current
 endfunction
 
-function! s:prepare_on() abort
+function! s:collect_plug_targets() abort
+    let targets = []
+    let seen = {}
     if exists('*maplist')
-        let mappings = maplist()
-        for item in s:on_patterns
-            if !item.map || !has_key(g:plugs, item.plugin)
-                continue
+        for mapping in maplist()
+            let target = get(mapping, 'rhs', '')
+            if stridx(target, '<Plug>') == 0 && !has_key(seen, target)
+                let seen[target] = 1
+                call add(targets, target)
             endif
-            for mapping in mappings
-                let target = get(mapping, 'rhs', '')
-                if stridx(target, '<Plug>') == 0 && target =~# item.pattern
+        endfor
+        return targets
+    endif
+    " Fallback for Vim 7.4.1578 - 9.0.0683 without maplist(): parse global :map / :map! output.
+    for cmd in ['map', 'map!']
+        for line in split(utils#execute(cmd), '\r\?\n')
+            let target = matchstr(line, '\C^.\{3}\S\+\s\+[*&@]*\s*\zs<Plug>.*$')
+            if !empty(target) && !has_key(seen, target)
+                let seen[target] = 1
+                call add(targets, target)
+            endif
+        endfor
+    endfor
+    return targets
+endfunction
+
+function! s:prepare_on() abort
+    let map_items = filter(copy(s:on_patterns), 'v:val.map && has_key(g:plugs, v:val.plugin)')
+    if !empty(map_items)
+        let targets = s:collect_plug_targets()
+        for item in map_items
+            for target in targets
+                if target =~# item.pattern
                     call s:add_on_value(item.plugin, target)
                 endif
             endfor
-        endfor
-    else
-        for item in s:on_patterns
-            if item.map
-                throw 'PackAdd: <Plug> on regex requires maplist()'
-            endif
         endfor
     endif
     augroup leovim_pack_hooks
         autocmd!
         autocmd CmdUndefined * call pack#on_cmd(expand('<amatch>'))
-
     augroup END
 endfunction
 
@@ -653,20 +669,21 @@ function! pack#end() abort
         lua require('pack').prepare()
     endif
     for name in g:pack_order
-        if !pack#lazy(name) && !pack#installed(name)
+        if has_key(g:plugs, name) && !pack#lazy(name) && !pack#installed(name)
             let g:pack_pending[name] = 1
             " Keep vim-plug from pre-marking an absent startup plugin loaded.
             let g:plugs[name].on = []
         endif
     endfor
+    let once_mod = (has('nvim') || has('patch-8.1.1113')) ? '++once ' : ''
     augroup leovim_pack_vim_for
         autocmd!
         for [name, spec] in items(g:pack_specs)
             if has_key(spec, 'vim') && has_key(g:plugs, name) && has_key(g:plugs[name], 'for')
                 let for_fts = g:plugs[name].for
-                let for_fts = type(for_fts) == v:t_list ? for_fts : [for_fts]
+                let for_fts = type(for_fts) == type([]) ? for_fts : [for_fts]
                 for ft in for_fts
-                    execute printf('autocmd FileType %s ++once call <SID>prepare_vim_cfg(%s)', ft, string(name))
+                    execute printf('autocmd FileType %s %scall <SID>prepare_vim_cfg(%s)', ft, once_mod, string(name))
                 endfor
             endif
         endfor

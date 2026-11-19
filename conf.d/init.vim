@@ -101,30 +101,42 @@ let g:root_patterns = get(g:, 'root_patterns', [".git", ".svn", ".hg", ".bzr", "
 " --------------------------
 " init directories
 " --------------------------
-let dir_list = {
+let s:dir_list = {
             \ 'backupdir': '~/.vim/backup',
             \ 'viewdir':   '~/.vim/views',
             \ 'directory': '~/.vim/swap',
             \ }
 if has('persistent_undo')
-    set undofile
     if has('nvim')
-        let dir_list['undodir'] = '~/.vim/fundo'
+        let s:dir_list['undodir'] = '~/.vim/fundo'
     else
-        let dir_list['undodir'] = '~/.vim/undo'
+        let s:dir_list['undodir'] = '~/.vim/undo'
     endif
 endif
-for [settingname, dirname] in items(dir_list)
-    let dir = expand(dirname)
-    if !isdirectory(dir)
+for [s:settingname, s:dirname] in items(s:dir_list)
+    let s:dir = substitute(expand(s:dirname), '[/\\]\+$', '', '')
+    if !isdirectory(s:dir)
         try
-            silent! call mkdir(dir, "p")
+            call mkdir(s:dir, "p")
         catch
-            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . dir | echohl None
+            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
             continue
         endtry
+        if !isdirectory(s:dir)
+            echohl WarningMsg | echom "Unable to create it. Try mkdir -p " . s:dir | echohl None
+            continue
+        endif
     endif
-    exec "set " . settingname . "=" . fnameescape(dir)
+    if s:settingname ==# 'viewdir'
+        let &viewdir = s:dir
+    elseif s:settingname ==# 'backupdir' || s:settingname ==# 'directory'
+        execute 'let &' . s:settingname . ' = escape(s:dir, ",") . "//"'
+    else
+        execute 'let &' . s:settingname . ' = escape(s:dir, ",")'
+        if s:settingname ==# 'undodir'
+            set undofile
+        endif
+    endif
 endfor
 " keep netrw history out of rtp dirs: rtp^=$INIT_DIR makes conf.d/init the
 " first writable candidate, which would collect a .netrwhist in the repo
