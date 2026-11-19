@@ -242,11 +242,13 @@ endfor
 " yank to p regsiter
 " ------------------------
 augroup leovim_yank_paste
-  autocmd TextYankPost *
-        \ if get(v:event, 'operator', '') ==# 'y'
-        \ && get(v:event, 'regname', '') ==# ''
-        \ | call setreg('p', getreg('"'), getregtype('"'))
-        \ | endif
+  if exists('##TextYankPost')
+    autocmd TextYankPost *
+          \ if get(v:event, 'operator', '') ==# 'y'
+          \ && get(v:event, 'regname', '') ==# ''
+          \ | call setreg('p', getreg('"'), getregtype('"'))
+          \ | endif
+  endif
 augroup END
 xnoremap <M-V> "pp
 " ------------------------
@@ -261,5 +263,8 @@ onoremap <M-I> :set paste<CR>
 nnoremap <M-I> :set paste<Cr>
 xnoremap <M-I> :set paste<Cr>
 augroup leovim_yank_paste
-    autocmd InsertLeave,CmdlineLeave * set nopaste
+    autocmd InsertLeave * set nopaste
+    if exists('##CmdlineLeave')
+        autocmd CmdlineLeave * set nopaste
+    endif
 augroup END

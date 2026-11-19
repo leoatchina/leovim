@@ -32,7 +32,9 @@ if pack#planned('asyncrun.vim')
         let g:asyncrun_encs = get(g:, 'asyncrun_encs', 'utf-8')
     endif
     if utils#is_unix()
-        silent! call mkdir(utils#path("$HOME/.cache/build"), "p")
+        if !isdirectory(utils#path("$HOME/.cache/build"))
+            silent! call mkdir(utils#path("$HOME/.cache/build"), "p")
+        endif
         if executable('gcc')
             let g:asyncrun_gcc_cmd = 'gcc -Wall -O2 $(VIM_FILEPATH) -o ~/.cache/build/$(VIM_FILENOEXT) && echo && ~/.cache/build/$(VIM_FILENOEXT)'
         endif

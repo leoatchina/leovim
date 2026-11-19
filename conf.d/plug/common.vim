@@ -115,7 +115,10 @@ if exists('*search') && exists('*getpos')
     let g:vindent_object_XX_ai     = 'ai' " select current block + one extra line  at beginning.
     let g:vindent_object_XX_aI     = 'aI' " select current block + two extra lines at beginning and end.
     let g:vindent_jumps            = 1    " make vindent motion count as a |jump-motion| (works with |jumplist|).
-    PackAdd 'vindent.vim'
+    " vim 7.4 cannot parse this plugin's optional arguments and concatenation.
+    if has('nvim') || v:version >= 800
+        PackAdd 'vindent.vim'
+    endif
     " -------------------
     " targets.vim
     " -------------------

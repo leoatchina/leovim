@@ -155,7 +155,10 @@ function! lightline#upgrade() abort
 endfunction
 augroup leovim_lightline
     autocmd ColorScheme * call lightline#upgrade()
-    autocmd BufCreate,BufEnter,BufWinEnter,WinEnter,BufWritePost,InsertLeave,CmdlineLeave * call lightline#update()
+    autocmd BufCreate,BufEnter,BufWinEnter,WinEnter,BufWritePost,InsertLeave * call lightline#update()
+    if exists('##CmdlineLeave')
+        autocmd CmdlineLeave * call lightline#update()
+    endif
     if pack#installed_coc()
         autocmd User CocGitStatusChange,CocDiagnosticChange call lightline#update()
     endif
