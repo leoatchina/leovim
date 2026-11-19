@@ -15,7 +15,7 @@ if pack#planned_fzf()
     function! s:load_vimspector()
         let options = ['--prompt', 'VimspectorTemplate> ', '--delimiter', ':']
         let wrap = fzf#wrap('vimspector',{
-                    \ 'source': utils#is_win() ? 'dir /B /S ' . $LEOVIM_CONF_D_DIR . '\\vimspector\\*.json' : 'ls -1 ' . $LEOVIM_CONF_D_DIR . '/vimspector/*.json',
+                    \ 'source': utils#is_win() ? 'dir /B /S ' . $LEOVIM_CONF_DIR . '\\vimspector\\*.json' : 'ls -1 ' . $LEOVIM_CONF_DIR . '/vimspector/*.json',
                     \ 'sink': function('ReadVimspectorTemplate'),
                     \ 'options': extend(options, call('fzf#vim#with_preview', copy(g:fzf_vim.preview_window)).options)
                     \ })

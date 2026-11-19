@@ -41,14 +41,14 @@ if empty($LEOVIMD_DIR)
 endif
 let $LEOVIM_PACK_DIR = expand($LEOVIM_DIR . '/pack')
 " settings and plugins dirs
-let $LEOVIM_CONF_D_DIR = expand($LEOVIM_DIR . '/conf.d')
-let $LEOVIM_INIT_DIR = expand($LEOVIM_CONF_D_DIR . '/init')
-let $LEOVIM_MAIN_DIR = expand($LEOVIM_CONF_D_DIR . '/main')
-let $LEOVIM_PLUG_DIR = expand($LEOVIM_CONF_D_DIR . '/plug')
+let $LEOVIM_CONF_DIR = expand($LEOVIM_DIR . '/conf.d')
+let $LEOVIM_INIT_DIR = expand($LEOVIM_CONF_DIR . '/init')
+let $LEOVIM_MAIN_DIR = expand($LEOVIM_CONF_DIR . '/main')
+let $LEOVIM_PLUG_DIR = expand($LEOVIM_CONF_DIR . '/plug')
 " cfg for special plugins
 let $LEOVIM_CFG_DIR = expand($LEOVIM_MAIN_DIR . '/cfg')
 " opt dirs
-let $LEOVIM_OPT_DIR = expand($LEOVIM_CONF_D_DIR . '/pack/leo/opt')
+let $LEOVIM_OPT_DIR = expand($LEOVIM_CONF_DIR . '/pack/leo/opt')
 let $LEOVIM_FORK_OPT_DIR = expand($LEOVIM_PACK_DIR . '/fork/opt')
 let $LEOVIM_CLONE_OPT_DIR = expand($LEOVIM_PACK_DIR . '/clone/opt')
 " --------------------------
@@ -58,8 +58,8 @@ if exists(':packadd')
     " dedup on re-source, escape for paths containing spaces
     execute 'set packpath-=' . fnameescape($LEOVIM_DIR)
     execute 'set packpath^=' . fnameescape($LEOVIM_DIR)
-    execute 'set packpath-=' . fnameescape($LEOVIM_CONF_D_DIR)
-    execute 'set packpath^=' . fnameescape($LEOVIM_CONF_D_DIR)
+    execute 'set packpath-=' . fnameescape($LEOVIM_CONF_DIR)
+    execute 'set packpath^=' . fnameescape($LEOVIM_CONF_DIR)
 endif
 execute 'set rtp-=' . fnameescape($LEOVIM_PACK_DIR)
 execute 'set rtp^=' . fnameescape($LEOVIM_PACK_DIR)

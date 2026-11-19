@@ -168,10 +168,10 @@ augroup END
 " file templates
 " --------------------------
 augroup leovim_set
-    autocmd BufNewFile .lintr          0r $LEOVIM_CONF_D_DIR/templates/lintr.spec
-    autocmd BufNewFile .Rprofile       0r $LEOVIM_CONF_D_DIR/templates/Rprofile.spec
-    autocmd BufNewFile .gitconfig      0r $LEOVIM_CONF_D_DIR/templates/gitconfig.spec
-    autocmd BufNewFile .gitignore      0r $LEOVIM_CONF_D_DIR/templates/gitignore.spec
-    autocmd BufNewFile .wildignore     0r $LEOVIM_CONF_D_DIR/templates/wildignore.spec
-    autocmd BufNewFile .radian_profile 0r $LEOVIM_CONF_D_DIR/templates/radian_profile.spec
+    autocmd BufNewFile .lintr          0r $LEOVIM_CONF_DIR/templates/lintr.spec
+    autocmd BufNewFile .Rprofile       0r $LEOVIM_CONF_DIR/templates/Rprofile.spec
+    autocmd BufNewFile .gitconfig      0r $LEOVIM_CONF_DIR/templates/gitconfig.spec
+    autocmd BufNewFile .gitignore      0r $LEOVIM_CONF_DIR/templates/gitignore.spec
+    autocmd BufNewFile .wildignore     0r $LEOVIM_CONF_DIR/templates/wildignore.spec
+    autocmd BufNewFile .radian_profile 0r $LEOVIM_CONF_DIR/templates/radian_profile.spec
 augroup END

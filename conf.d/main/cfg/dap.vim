@@ -9,7 +9,7 @@ if pack#planned_fzf()
     function! s:load_dap() abort
         let options = ['--prompt', 'DapTemplate> ', '--delimiter', ':']
         let wrap = fzf#wrap('dap',{
-                    \ 'source': utils#is_win() ? 'dir /B /S ' . $LEOVIM_CONF_D_DIR . '\\dap\\*.json' : 'ls -1 ' . $LEOVIM_CONF_D_DIR . '/dap/*.json',
+                    \ 'source': utils#is_win() ? 'dir /B /S ' . $LEOVIM_CONF_DIR . '\\dap\\*.json' : 'ls -1 ' . $LEOVIM_CONF_DIR . '/dap/*.json',
                     \ 'sink': function('ReadDapTemplate'),
                     \ 'options': extend(options, call('fzf#vim#with_preview', copy(g:fzf_vim.preview_window)).options)
                     \ })

@@ -1,1 +1,1 @@
-source $LEOVIM_CONF_D_DIR/init/ftplugin/c.vim
+source $LEOVIM_CONF_DIR/init/ftplugin/c.vim

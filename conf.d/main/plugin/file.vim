@@ -229,7 +229,7 @@ if get(g:, 'leovim_openmap', 1)
         exec "tabe " . f
     endfunction
     nnoremap <silent><M-h>S :so  ~/.vimrc.opt<Cr>
-    nnoremap <silent><M-h>i :call file#open_in_tab("$LEOVIM_CONF_D_DIR/init.vim")<Cr>
+    nnoremap <silent><M-h>i :call file#open_in_tab("$LEOVIM_CONF_DIR/init.vim")<Cr>
     nnoremap <silent><M-h>O :call file#open_in_tab("$LEOVIM_INIT_DIR/opt.vim")<Cr>
     nnoremap <silent><M-h>v :call file#open_in_tab("$LEOVIM_INIT_DIR/vscode.vim")<Cr>
     nnoremap <silent><M-h>k :call file#open_in_tab("$LEOVIM_INIT_DIR/keybindings.json")<Cr>
@@ -342,7 +342,7 @@ function! s:link() abort
             " mklink
             let mklink_cmd = printf('mklink %s %s', dir . '\keybindings.json', $LEOVIM_INIT_DIR . '\keybindings.json')
             call s:mklink(mklink_cmd)
-            let mklink_cmd = printf('mklink /d %s %s', dir . '\snippets', $LEOVIM_CONF_D_DIR . '\snippets')
+            let mklink_cmd = printf('mklink /d %s %s', dir . '\snippets', $LEOVIM_CONF_DIR . '\snippets')
             call s:mklink(mklink_cmd)
         else
             let rm_cmd = printf('rm %s',  dir . '/keybindings.json')
@@ -352,7 +352,7 @@ function! s:link() abort
             " ln -sf
             let ln_cmd = printf('ln -sf %s %s', $LEOVIM_INIT_DIR . '/keybindings.json', dir . '/keybindings.json')
             call s:mklink(ln_cmd, 1)
-            let ln_cmd = printf('ln -sf %s %s', $LEOVIM_CONF_D_DIR . '/snippets', dir)
+            let ln_cmd = printf('ln -sf %s %s', $LEOVIM_CONF_DIR . '/snippets', dir)
             call s:mklink(ln_cmd, 1)
         endif
     endfor
