@@ -159,7 +159,8 @@ alias nn 'bash ~/.local/bin/nn.sh'
 
 # Z jumps command（z.lua 原生支持 fish）
 if command_exists lua; and test -f ~/z.lua/z.lua
-    eval (lua ~/z.lua/z.lua --init fish once enhanced)
+    # fish 里 eval (cmd) 会把多行输出拍平成一行，z.lua 生成的 _zlua 函数直接语法报废；必须管道进 source
+    lua ~/z.lua/z.lua --init fish once enhanced | source
     alias zz 'z -c'
     alias zr 'z -r'
     alias zt 'z -t'
