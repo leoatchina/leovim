@@ -50,7 +50,10 @@ end
 # export PATH=$HOME/.local/vim9/bin $HOME/.local/tmux/bin
 # export PATH=$HOME/.local/ctags/bin $HOME/.local/gtags/bin
 # export PATH=$HOME/.cargo/bin $HOME/.bun/bin
-fish_add_path --prepend $HOME/.local/bin
+# bash 版为无条件前置（目录不存在也在 PATH）；fish 用去重前插对齐
+if not contains $HOME/.local/bin $PATH
+    set -gx PATH $HOME/.local/bin $PATH
+end
 
 alias .. 'cd ..'
 
