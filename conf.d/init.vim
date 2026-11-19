@@ -237,13 +237,6 @@ inoremap <silent><C-j> <C-\><C-n>:call utils#move_to_end_and_add_semicolon()<CR>
 " Trim trailing whitespace in the whole buffer.
 nnoremap <silent>d<space> :call utils#trim_whitespace()<Cr>
 " ------------------------
-" open_in_other_editor
-" ------------------------
-if has('nvim')
-    command! OpenInOther call utils#open_in_other()
-    nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
-endif
-" ------------------------
 " open url/file under cursor
 " ------------------------
 command! OpenLink call utils#open_link(getline("."), col("."))
@@ -258,6 +251,9 @@ endif
 " load after ~/.vimrc.opt so g: variables set there (e.g. g:disable_deprecate)
 " are honored on first require; Lua caches the module afterwards
 if has('nvim')
+    " open_in_other_editor
+    command! OpenInOther call utils#open_in_other()
+    nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
     lua require('utils')
 endif
 call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
