@@ -225,10 +225,10 @@ if pack#installed_leaderf() && executable('rg')
     command! -nargs=* -complete=dir LeaderfSearch call s:leaderf_search(<f-args>, 1)
     command! -nargs=* LeaderfSearchAll call s:leaderf_search(<f-args>)
     " LeaderfSearch
-    nnoremap <nowait><C-f>\ :LeaderfSearchAll <C-r><C-w><Cr>
-    xnoremap <nowait><C-f>\ :<C-u>LeaderfSearchAll <C-r>=utils#get_visual()<Cr><Cr>
-    nnoremap <nowait><C-f><C-f> :LeaderfSearchAll <C-r><C-w>
-    xnoremap <nowait><C-f><C-f> :<C-u>LeaderfSearchAll <C-r>=utils#get_visual()<Cr>
+    nnoremap <nowait><C-f>\ :LeaderfSearch <C-r><C-w><Cr>
+    xnoremap <nowait><C-f>\ :<C-u>LeaderfSearch <C-r>=utils#get_visual()<Cr><Cr>
+    nnoremap <nowait><C-f>s :LeaderfSearch <C-r><C-w>
+    xnoremap <nowait><C-f>s :<C-u>LeaderfSearch <C-r>=utils#get_visual()<Cr>
     " LeaderfSearchAll
     nnoremap <nowait><C-f><Cr> :LeaderfSearchAll <C-r><C-w><Cr>
     xnoremap <nowait><C-f><Cr> :<C-u>LeaderfSearchAll <C-r>=utils#get_visual()<Cr><Cr>
