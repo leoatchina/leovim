@@ -113,7 +113,13 @@ ln -sf $APP_PATH/scripts/keymap.json $HOME/.config/zed/keymap.json
 cp_n $APP_PATH/scripts/z.sh $HOME/.local/bin
 # enhanced config
 cp_n $APP_PATH/scripts/inputrc $HOME/.inputrc
-cp_n $APP_PATH/scripts/configrc $HOME/.configrc
+# configrc: fish 登录 shell 走 conf.d 自动加载，其余 shell 用 ~/.configrc（bashrc/zshrc source）
+if [ "$(basename "${SHELL:-}")" = "fish" ]; then
+    mkdir -p $HOME/.config/fish/conf.d
+    cp_n $APP_PATH/scripts/leovim.fish $HOME/.config/fish/conf.d/leovim.fish
+else
+    cp_n $APP_PATH/scripts/configrc $HOME/.configrc
+fi
 cp_n $APP_PATH/scripts/bash_profile $HOME/.bash_profile
 note "Set links, create (neo)vim's configs, and cp start scripts"
 
@@ -198,7 +204,13 @@ if [ $# -gt 0 ]; then
         exit 0
     # copy configrc
     elif [[ $mode == 'rc' ]]; then
-        if [ $os == 'linux' ]; then
+        if [ "$(basename "${SHELL:-}")" = "fish" ]; then
+            # fish 登录 shell：只装 fish 版 configrc 到 conf.d（自动加载，不改 config.fish）
+            mkdir -p $HOME/.config/fish/conf.d
+            cp_n $APP_PATH/scripts/leovim.fish $HOME/.config/fish/conf.d/leovim.fish
+            success "fish configrc installed to ~/.config/fish/conf.d/leovim.fish."
+            exit 0
+        elif [ $os == 'linux' ]; then
             if [ -f ~/.bashrc ]; then
                 read -p "Do you want to move .bashrc? (y/n) " -n 1 -r
                 echo
