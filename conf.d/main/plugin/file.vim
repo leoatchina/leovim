@@ -258,8 +258,6 @@ if get(g:, 'leovim_openmap', 1)
             nnoremap <silent><M-h>L <Cmd>lua Snacks.picker.files({ dirs = { vim.fn.expand('~/.local/bin') } })<Cr>
         endif
     endif
-    nnoremap <silent><M-h>A :call <SID>open_or_create_file("~/.leovim.d/after.vim")<Cr>
-    nnoremap <silent><M-h>P :call <SID>open_or_create_file("~/.leovim.d/pack.vim")<Cr>
 endif
 " -----------------------------
 " delete tmp files

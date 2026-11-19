@@ -23,9 +23,8 @@ endif
 " Load order:
 "   1. source ~/.vimrc.opt so users fill g:packs through pack#add()
 "   2. pack#begin() scans local plugins, starts vim-plug, and sources user packs
-"   3. source vscode.vim or main.vim
-"   4. source ~/.leovim.d/after.vim, apply first-run completion fallback
-"   5. pack#end()
+"   3. source vscode.vim or main.vim (main.vim ends with completion fallback)
+"   4. pack#end()
 "
 " The completion fallback before pack#end() is intentional: when advanced
 " completion plugins are planned but not installed yet, the current session
@@ -266,11 +265,6 @@ if utils#is_vscode()
     execute 'source ' . fnameescape($INIT_DIR . '/vscode.vim')
 else
     execute 'source ' . fnameescape($MAIN_DIR . '/main.vim')
-endif
-" addtional vim config
-let s:after_vim = expand('$LEOVIMD_DIR/after.vim')
-if filereadable(s:after_vim)
-    execute 'source ' . fnameescape(s:after_vim)
 endif
 call pack#end()
 let g:leovim_loaded = 1

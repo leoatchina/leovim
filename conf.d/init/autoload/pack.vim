@@ -657,10 +657,6 @@ function! pack#begin(plugin_home) abort
     nnoremap <silent><Tab>i :PlugInstall<Cr>
     command! PackCommands call FzfCallCommands('PackCommands', 'Pack', 'Plug')
     nnoremap <silent><Tab>: :PackCommands<Cr>
-    let s:pack_vim = expand('$LEOVIMD_DIR/pack.vim')
-    if filereadable(s:pack_vim)
-        execute 'source ' . fnameescape(s:pack_vim)
-    endif
 endfunction
 
 function! pack#end() abort

@@ -143,7 +143,7 @@ git pull
 
 `CocUpdate` 只适用于 Coc。`PackUpdate` 是 LeoVim 包装命令，会重新读取 `~/.vimrc.opt` 后调用 `PlugUpdate`；开关或插件声明变化后，重启再更新更容易确认实际选择。
 
-[`scripts/compress.sh`](scripts/compress.sh) 输出 `~/leovim.tar.gz`，打包指定的 `.local` 工具、`.leovim`、`.leovim.d` 和 `.leovim.unix`，并排除 `.git`。它不是完整的个人配置备份：`~/.vimrc.opt` 和编辑器入口文件需单独备份，用户钩子随 `.leovim.d` 打包；缺失的工具路径也可能令 tar 报错。不同平台的二进制、Python 环境和动态库不能仅靠复制保证可用，解压后直接运行安装器仍可能联网。
+[`scripts/compress.sh`](scripts/compress.sh) 输出 `~/leovim.tar.gz`，打包指定的 `.local` 工具、`.leovim`、`.leovim.d` 和 `.leovim.unix`，并排除 `.git`。它不是完整的个人配置备份：`~/.vimrc.opt` 和编辑器入口文件需单独备份，用户任务等数据随 `.leovim.d` 打包；缺失的工具路径也可能令 tar 报错。不同平台的二进制、Python 环境和动态库不能仅靠复制保证可用，解压后直接运行安装器仍可能联网。
 
 ### 3.4. 卸载风险
 
@@ -198,13 +198,11 @@ flowchart TD
     A[conf.d/init.vim] --> B[目录与运行时路径、扫描本地 opt 插件]
     B --> C[加载 ~/.vimrc.opt]
     C --> D[plug#begin 与 PackAdd]
-    D --> E[加载 ~/.leovim.d/pack.vim]
-    E --> F{VSCode 模式?}
+    D --> F{VSCode 模式?}
     F -->|是| G[init/vscode.vim]
     F -->|否| H[main/main.vim：环境检测与 plug 声明]
-    G --> I[加载 ~/.leovim.d/after.vim]
-    H --> I
-    I --> J[确认已安装补全引擎或选择基础回退]
+    G --> J[确认已安装补全引擎或选择基础回退]
+    H --> J
     J --> K[plug#end]
     K --> L[Vim 启动阶段加载 plugin 配置]
 ```
@@ -217,11 +215,9 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 
 | 文件 | 用途 |
 |---|---|
-| `~/.vimrc.opt` | 功能开关、工具路径、插件配置变量，尽早设置 |
-| `~/.leovim.d/pack.vim` | 通过 `PackAdd` 声明额外插件 |
-| `~/.leovim.d/after.vim` | 用户配置钩子；它在后续 `plugin/*.vim` 自动加载之前执行，不能保证直接写的映射一定最后生效 |
+| `~/.vimrc.opt` | 功能开关、工具路径、插件配置变量与 `pack#add()` 插件组声明，尽早设置 |
 
-文件类型定制可在 `after.vim` 中使用带分组的 `FileType` 自动命令。不要假定 `~/.leovim.d/ftplugin/` 自动加入了 runtimepath；仓库未为该目录建立通用自动加载约定。
+文件类型定制可在 `~/.vimrc.opt` 中使用带分组的 `FileType` 自动命令。不要假定 `~/.leovim.d/ftplugin/` 自动加入了 runtimepath；仓库未为该目录建立通用自动加载约定。
 
 ## 5. VSCode Neovim
 
@@ -322,7 +318,6 @@ Vim 的菜单式 WinBar 保留文件名，仅在 `pack#installed_coc()` 成立�
 |---|---|
 | `<M-h>i` / `<M-h>m` | 入口 `init.vim` / `main.vim` |
 | `<M-h>o` / `<M-h>O` | 用户 `.vimrc.opt` / 仓库开关模板 |
-| `<M-h>A` / `<M-h>P` | 用户 `after.vim` / `pack.vim` |
 | `<M-h>a` | `application.vim` 插件声明 |
 | `<M-h>v` / `<M-h>k` | VSCode 配置 / 键位参考 |
 | `<M-h>r` / `<M-h>t` | 项目 README / TODO |
@@ -611,7 +606,7 @@ Windows 安装问题优先检查符号链接权限、Git、工具路径及错误
 
 ### 8.4. 安全修改用户配置
 
-在 `~/.leovim.d/after.vim` 中按文件类型设置：
+在 `~/.vimrc.opt` 中按文件类型设置：
 
 ```vim
 augroup leovim_user_filetypes
@@ -620,7 +615,7 @@ augroup leovim_user_filetypes
 augroup END
 ```
 
-若要覆盖后续插件初始化产生的全局键位，可在用户钩子中延迟到 `VimEnter`，再用 `:verbose nmap` 确认。例如保留普通模式原生 `J`：
+若要覆盖后续插件初始化产生的全局键位，可在 `~/.vimrc.opt` 中延迟到 `VimEnter`，再用 `:verbose nmap` 确认。例如保留普通模式原生 `J`：
 
 ```vim
 augroup leovim_user_maps
@@ -629,7 +624,7 @@ augroup leovim_user_maps
 augroup END
 ```
 
-这不是运行中重载所有配置的通用方法；修改选型后优先重启。主题、高亮和插件变量同样应考虑后续加载覆盖，不应假定名为 `after.vim` 就最后执行。
+这不是运行中重载所有配置的通用方法；修改选型后优先重启。`~/.vimrc.opt` 早于插件配置执行，主题、高亮与全局键位如需覆盖插件结果，应通过 `VimEnter` 等自动命令延后。
 
 ## 9. 项目示例
 
