@@ -4,6 +4,9 @@ if v:version < 704 || v:version == 704 && !has('patch-7.4.1578')
 elseif has('nvim') && !has('nvim-0.12')
     echoe 'Neovim 0.12+ is required.'
     finish
+elseif !has('nvim') && (has('win32') || has('win64')) && v:version < 900
+    echoe 'In windows, please update to vim9.0+.'
+    finish
 else
     set nocompatible
     if !exists('g:packs') || type(g:packs) != type([])
@@ -66,10 +69,6 @@ execute 'set rtp^=' . fnameescape($INIT_DIR)
 " --------------------------
 " gui_running && OS
 " --------------------------
-if utils#is_win() && !has('nvim') && v:version < 900
-    echoe "In windows, please update to vim9.0+."
-    finish
-endif
 if has('gui_running') && !has('nvim') && get(g:, 'leovim_loaded', 0) == 0
     " NOTE :h guioptions
     set guioptions=g
@@ -140,10 +139,10 @@ for [s:settingname, s:dirname] in items(s:dir_list)
 endfor
 " keep netrw history out of rtp dirs: rtp^=$INIT_DIR makes conf.d/init the
 " first writable candidate, which would collect a .netrwhist in the repo
-let g:netrw_home = $HOME . '/.vim'
-if has('nvim')
-    execute 'set shadafile=' . fnameescape($HOME . '/.vim/shada.main')
-    lua require('utils')
+let g:netrw_home = expand('~/.vim')
+" honor `-i NONE` and custom `-i` shada files passed on the command line
+if has('nvim') && empty(&shadafile)
+    execute 'set shadafile=' . fnameescape(expand('~/.vim/shada.main'))
 endif
 " --------------------------------------------------------
 " To Agent: 下面的 F1-F12是特地设计的，不要再当作有问题
@@ -255,6 +254,11 @@ nnoremap <silent>gx :OpenLink<cr>
 let s:vimrc_opt = expand('~/.vimrc.opt')
 if filereadable(s:vimrc_opt)
     execute 'source ' . fnameescape(s:vimrc_opt)
+endif
+" load after ~/.vimrc.opt so g: variables set there (e.g. g:disable_deprecate)
+" are honored on first require; Lua caches the module afterwards
+if has('nvim')
+    lua require('utils')
 endif
 call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
 " different for vscode and main config

@@ -15,10 +15,10 @@ for _, km in ipairs({
   pcall(vim.keymap.del, km[1], km[2])
 end
 
--- Silence deprecation notices when g:disable_deprecate is truthy or > 0;
--- the (x or 0) guard prevents comparing nil/boolean with a number;
--- note a set 0 is still truthy in Lua and silences as well
-if vim.g.disable_deprecate or (vim.g.disable_deprecate or 0) > 0 then
+-- Silence deprecation notices when g:disable_deprecate is true or a number
+-- greater than 0; 0 is truthy in Lua, so an explicit type check is required
+local disable_deprecate = vim.g.disable_deprecate
+if disable_deprecate == true or (type(disable_deprecate) == "number" and disable_deprecate > 0) then
   vim.deprecate = function() end
 end
 
