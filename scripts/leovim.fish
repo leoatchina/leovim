@@ -8,6 +8,7 @@ function command_exists --description "check commands exist"
 end
 
 set -gx EDITOR vim
+set -gx TERMINAL ghostty
 set -gx TERM xterm-256color
 
 # enable color support of ls and also add handy aliases
