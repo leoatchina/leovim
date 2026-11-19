@@ -27,6 +27,6 @@ nnoremap <Leader>fm :ZFDirDiffMark<Cr>
 nnoremap <Leader>fu :ZFDirDiffUnmark<Cr>
 augroup leovim_zfdirdiff
     autocmd!
-    au FileType ZFDirDiff nnoremap <F1> :tabe $CFG_DIR/zfdirdiff.vim<Cr>
-    au FileType ZFDirDiff nnoremap g?   :tabe $CFG_DIR/zfdirdiff.vim<Cr>
+    au FileType ZFDirDiff nnoremap <F1> :tabe $LEOVIM_CFG_DIR/zfdirdiff.vim<Cr>
+    au FileType ZFDirDiff nnoremap g?   :tabe $LEOVIM_CFG_DIR/zfdirdiff.vim<Cr>
 augroup END

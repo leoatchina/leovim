@@ -5,7 +5,7 @@ augroup leovim_coc
     autocmd!
 augroup END
 
-let g:coc_config_home = utils#path("$CFG_DIR")
+let g:coc_config_home = utils#path("$LEOVIM_CFG_DIR")
 let g:coc_fzf_location_delay = 100
 " ----------------------------
 " Disable file with size > 1MB

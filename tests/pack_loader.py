@@ -47,10 +47,10 @@ class PackLoader(unittest.TestCase):
 set nomore noswapfile noundofile noloadplugins
 let &runtimepath = $VIMRUNTIME
 let &packpath = ''
-let $MAIN_DIR = {quote(ROOT / 'conf.d/main')}
-let $CFG_DIR = {quote(root / 'cfg')}
+let $LEOVIM_MAIN_DIR = {quote(ROOT / 'conf.d/main')}
+let $LEOVIM_CFG_DIR = {quote(root / 'cfg')}
 execute 'set rtp^=' . fnameescape({quote(ROOT / 'conf.d/init')})
-execute 'set rtp^=' . fnameescape($MAIN_DIR)
+execute 'set rtp^=' . fnameescape($LEOVIM_MAIN_DIR)
 execute 'set rtp^=' . fnameescape({quote(root / 'runtime')})
 let g:test_root = {quote(root)}
 let g:trace = []
@@ -404,7 +404,7 @@ call assert_equal(['leaf', 'dep', 'cfg', 'main'], g:trace)
                     self.assertTrue((user_opt / name).is_dir(), f"missing {name}")
                 self.run_editor(editor, """
 let g:has_terminal = 1
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/fzf', {'on': []})
 call pack#declare(g:test_root . '/fzf.vim', {'on': []})
 call pack#declare(g:test_root . '/vim-signify', {'on': []})
@@ -419,7 +419,7 @@ call assert_true(pack#source_vim('vimspector'))
 call assert_true(pack#source_vim('dap'))
 call assert_true(pack#vim_sourced('vimspector'))
 call assert_true(pack#vim_sourced('dap'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/debug.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/debug.vim')
 call assert_equal('vimspector', g:debug_tool)
 call assert_equal(2, exists(':LoadVimspector'))
 call assert_equal(2, exists(':LoadDap'))
@@ -440,7 +440,7 @@ call assert_equal(0, debug#vimspector_opened())
             with self.subTest(editor=editor):
                 self.run_editor(editor, """
 let g:root_patterns = ['.git']
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/fzf', {'on': []})
 call pack#declare(g:test_root . '/fzf.vim', {'on': []})
 call pack#declare(g:test_root . '/asynctasks.vim', {'on': [], 'vim': 'asynctasks'})
@@ -453,7 +453,7 @@ call assert_true(exists('*asynctasks#tasks_open'))
 call assert_true(exists('*asynctasks#profile_loop'))
 call assert_true(exists('*asynctasks#fzf_tasks'))
 call assert_notequal('', maparg('<M-a>', 'n'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/run.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/run.vim')
 call assert_equal(2, exists(':TaskRunOrRight'))
 call assert_equal(2, exists(':RunQfBottom'))
 """.replace('REAL_CFG', quote(real_cfg)), {
@@ -469,7 +469,7 @@ let g:ctags_type = 'Universal-json'
 let g:root_patterns = ['.git']
 let g:symbol_tool = 'vista-gutentags'
 let $HOME = g:test_root . '/home'
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/vim-gutentags', {'on': [], 'vim': 'gutentags'})
 call pack#end()
 call assert_true(pack#source_vim('gutentags'))
@@ -480,7 +480,7 @@ call assert_notequal('', maparg('<leader>g<Cr>', 'n'))
 call assert_false(exists('g:gutentags_plus_native'))
 call assert_equal(['ctags'], g:gutentags_modules)
 call assert_true(stridx(g:gutentags_ctags_extra_args[0], '--fields') == 0)
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/tags.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/tags.vim')
 call assert_equal(['ctags'], g:gutentags_modules)
 """.replace('REAL_CFG', quote(real_cfg)), {
     "vim-gutentags/plugin/gutentags.vim": "\" vim-gutentags stub plugin.\n"})
@@ -494,7 +494,7 @@ call assert_equal(['ctags'], g:gutentags_modules)
         for editor in EDITORS:
             with self.subTest(editor=editor, group='installed'):
                 self.run_editor(editor, """
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(CLONE . '/lightline.vim', {'on': [], 'vim': 'lightline'})
 call pack#declare(FORK . '/lightline-bufferline', {'on': []})
 call pack#end()
@@ -502,17 +502,17 @@ call assert_true(pack#source_vim('lightline'))
 call assert_true(pack#vim_sourced('lightline'))
 call assert_true(exists('g:lightline'))
 call assert_true(exists('*lightline#upgrade'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/buffer.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/buffer.vim')
 call assert_equal('<Plug>lightline#bufferline#go_next()', maparg(';b', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('CLONE', quote(clone_opt)).replace('FORK', quote(fork_opt)))
             with self.subTest(editor=editor, group='missing'):
                 self.run_editor(editor, """
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(FORK . '/lightline-bufferline', {'on': []})
 call pack#end()
 call assert_false(pack#vim_sourced('lightline'))
 call assert_false(exists('g:lightline'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/buffer.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/buffer.vim')
 call assert_equal('', maparg(';b', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('FORK', quote(fork_opt)))
 
@@ -527,14 +527,15 @@ let g:ctags_type = 'Universal-json'
 let g:root_patterns = ['.git']
 let g:symbol_tool = 'vista-gutentags'
 let $HOME = g:test_root . '/home'
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(FORK . '/vista.vim', {'on': [], 'vim': 'vista'})
 call pack#end()
 call assert_true(pack#source_vim('vista'))
 call assert_equal('kind', g:vista#renderer#ctags)
-call assert_equal(35, g:vista_sidebar_width)
+call assert_equal('vertical topleft', g:vista_sidebar_position)
 call assert_equal('ctags', g:vista_executive_for.go)
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/tags.vim')
+call assert_notequal('', maparg('<Tab>v', 'n'))
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/tags.vim')
 call assert_notequal('', maparg('<Tab>v', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('FORK', quote(fork_opt)))
             with self.subTest(editor=editor, group='missing'):
@@ -543,11 +544,11 @@ let g:ctags_type = 'Universal-json'
 let g:root_patterns = ['.git']
 let g:symbol_tool = 'vista-gutentags'
 let $HOME = g:test_root . '/home'
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#end()
 call assert_false(pack#vim_sourced('vista'))
 call assert_false(exists('g:vista#renderer#ctags'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/tags.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/tags.vim')
 call assert_equal('', maparg('<Tab>v', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)))
 
@@ -558,7 +559,7 @@ call assert_equal('', maparg('<Tab>v', 'n'))
             with self.subTest(editor=editor):
                 self.run_editor(editor, """
 let $HOME = g:test_root . '/home'
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/vim-startify', {'on': [], 'vim': 'startify'})
 call pack#end()
 call assert_true(pack#source_vim('startify'))
@@ -567,7 +568,7 @@ call assert_true(exists('g:startify_session_dir'))
 call assert_true(stridx(g:startify_session_dir, g:test_root) == 0)
 call assert_true(isdirectory(g:startify_session_dir))
 call assert_true(exists('#User#Startified'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/session.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/session.vim')
 call assert_notequal('', maparg('<leader>st', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)), {
     "vim-startify/plugin/startify.vim": "\" vim-startify stub plugin.\n"})
@@ -579,7 +580,7 @@ call assert_notequal('', maparg('<leader>st', 'n'))
             with self.subTest(editor=editor):
                 self.run_editor(editor, """
 let g:has_popup_floating = 1
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/ale', {'on': [], 'vim': 'ale'})
 call pack#end()
 call assert_true(pack#source_vim('ale'))
@@ -589,7 +590,7 @@ call assert_equal(['cargo'], g:ale_linters.rust)
 call assert_equal(1, g:ale_virtualtext_cursor)
 call assert_true(stridx(g:ale_python_flake8_options, '--ignore=E101,E302') >= 0)
 call assert_true(stridx(g:ale_python_flake8_options, 'F403') >= 0)
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/diagnostic.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/diagnostic.vim')
 call assert_equal(2, exists(':ALECommands'))
 """.replace('REAL_CFG', quote(real_cfg)), {
     "ale/plugin/ale.vim": "\" dense-analysis/ale stub plugin.\n"})
@@ -600,7 +601,7 @@ call assert_equal(2, exists(':ALECommands'))
         for editor in EDITORS:
             with self.subTest(editor=editor):
                 self.run_editor(editor, r"""
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(CLONE . '/ZFVimDirDiff', {'on': [], 'vim': 'zfdirdiff'})
 call pack#end()
 call pack#load('ZFVimDirDiff')
@@ -610,12 +611,12 @@ let @/ = 'unchanged-search-pattern'
 let previous_tabs = tabpagenr('$')
 call feedkeys("\<F1>", 'xt')
 call assert_equal(previous_tabs + 1, tabpagenr('$'))
-call assert_equal(fnamemodify($CFG_DIR . '/zfdirdiff.vim', ':p'), expand('%:p'))
+call assert_equal(fnamemodify($LEOVIM_CFG_DIR . '/zfdirdiff.vim', ':p'), expand('%:p'))
 call assert_equal('unchanged-search-pattern', @/)
 """.replace('REAL_CFG', quote(real_cfg)).replace('CLONE', quote(clone_opt)))
 
     def test_floaterm_cfg_group_and_bootstrap_keys(self):
-        "Step 9: plugin/terminal.vim floaterm params moved to cfg/floaterm.vim."
+        "Step 9: plugin/terminal.vim merged into cfg/floaterm.vim."
         real_cfg = ROOT / 'conf.d' / 'main' / 'cfg'
         fork_opt = ROOT / 'pack' / 'fork' / 'opt'
         for editor in EDITORS:
@@ -623,7 +624,7 @@ call assert_equal('unchanged-search-pattern', @/)
                 self.run_editor(editor, """
 let g:has_terminal = 1
 let g:has_popup_floating = 1
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(FORK . '/vim-floaterm', {'on': '^Floaterm.*$', 'vim': 'floaterm'})
 call pack#end()
 call assert_true(pack#source_vim('floaterm'))
@@ -632,7 +633,6 @@ call assert_equal('split', g:floaterm_wintype)
 call assert_equal(' --wintype=vsplit --width=0.382', g:floaterm#parameters.right)
 call assert_equal(2, exists(':FloatermOpenPos'))
 call assert_true(exists('*floaterm#select_pos'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/terminal.vim')
 call assert_notequal('', maparg('<M-->', 'n'))
 call assert_equal(2, exists(':TermNewOrFzfList'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('FORK', quote(fork_opt)))
@@ -644,7 +644,7 @@ call assert_equal(2, exists(':TermNewOrFzfList'))
         for editor in EDITORS:
             with self.subTest(editor=editor):
                 self.run_editor(editor, """
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(CLONE . '/vim-quickui', {'on': [], 'vim': 'quickui'})
 call pack#end()
 call assert_true(pack#source_vim('quickui'))
@@ -652,7 +652,7 @@ call assert_true(pack#vim_sourced('quickui'))
 call assert_equal(2, g:quickui_border_style)
 call assert_true(exists('*quickui#preview_popup_file'))
 call assert_equal(2, exists(':PreviewPopupFile'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/basic.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/basic.vim')
 call assert_notequal('', maparg('<M-k>m', 'n'))
 call assert_notequal('', maparg('\o', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('CLONE', quote(clone_opt)))
@@ -671,7 +671,7 @@ let g:cargo_exe = ''
 let g:gobin_exe = ''
 let g:packs = []
 let g:has_popup_floating = 1
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/coc.nvim', {'on': [], 'vim': 'coc'})
 call pack#declare(g:test_root . '/coc-fzf', {'on': [], 'deps': 'coc.nvim', 'vim': 'coc'})
 call pack#declare(g:test_root . '/ale', {'on': [], 'vim': 'ale'})
@@ -682,9 +682,9 @@ call assert_equal(v:false, g:diagnostic_virtualtext_underline)
 call assert_equal(2, exists(':ToggleDiagnosticsHighLight'))
 call assert_equal(2, exists(':Diagnostics'))
 call assert_equal(2, exists(':CocDiagnosticToggleBuffer'))
-call assert_match('CocDiagnosticsHighlight', execute('au ColorScheme'))
+call assert_match('apply_diagnostics_highlight', execute('au ColorScheme'))
 call assert_match('coc#config', execute('au SourcePost'))
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/diagnostic.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/diagnostic.vim')
 call assert_true(pack#source_vim('ale'))
 call assert_equal(2, exists(':ALECommands'))
 """.replace('REAL_CFG', quote(real_cfg)), {
@@ -693,7 +693,7 @@ call assert_equal(2, exists(':ALECommands'))
     "ale/plugin/ale.vim": "\" dense-analysis/ale stub plugin.\n"})
 
     def test_search_fzf_leaderf_blocks_moved_to_cfg(self):
-        "search.vim fzf/LeaderF blocks moved into cfg/fzf.vim and cfg/leaderf.vim."
+        "FzfSearch commands live in cfg/fzf.vim; LeaderF commands resolve in plugin/search.vim."
         real_cfg = ROOT / 'conf.d' / 'main' / 'cfg'
         for editor in EDITORS:
             with self.subTest(editor=editor):
@@ -701,7 +701,7 @@ call assert_equal(2, exists(':ALECommands'))
 let g:root_patterns = ['.git']
 let g:python_version = 3.10
 let g:has_popup_floating = 1
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/fzf', {'on': [], 'vim': 'fzf'})
 call pack#declare(g:test_root . '/fzf.vim', {'on': [], 'deps': 'fzf', 'vim': 'fzf'})
 call pack#declare(g:test_root . '/LeaderF', {'on': [], 'vim': 'leaderf'})
@@ -712,14 +712,15 @@ call assert_true(pack#vim_sourced('fzf'))
 call assert_true(pack#vim_sourced('leaderf'))
 call assert_equal(2, exists(':FzfSearchAll'))
 call assert_equal(2, exists(':FzfSearchGit'))
-call assert_equal(2, exists(':LeaderfSearchAll'))
-call assert_equal(2, exists(':LeaderfTODO'))
-call assert_notequal('', maparg('<C-f><Cr>', 'n'))
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/search.vim')
 if executable('rg')
-    call assert_equal('LeaderfSearchAll', g:search_all_cmd)
+    call assert_equal(2, exists(':LeaderfSearchAll'))
+    call assert_equal(2, exists(':LeaderfTODO'))
+    call assert_notequal('', maparg('<C-f><Cr>', 'n'))
+    call assert_equal('leaderf-fzf-grep', g:search_tool)
+else
+    call assert_equal('fzf-grep', g:search_tool)
 endif
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/search.vim')
-call assert_equal('leaderf-fzf-grep', g:search_tool)
 call assert_notequal('', maparg('<M-l><M-l>', 'n'))
 call assert_notequal('', maparg('<leader>/', 'n'))
 call assert_notequal('', maparg('<Tab>/', 'n'))
@@ -738,10 +739,10 @@ call assert_notequal('', maparg('<leader>f/', 'n'))
         for editor in EDITORS:
             with self.subTest(editor=editor, group='vsnip'):
                 self.run_editor(editor, """
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#declare(g:test_root . '/vim-vsnip', {'on': []})
 call pack#end()
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/complete.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/complete.vim')
 call assert_notequal('', maparg('<C-f>', 's'))
 call assert_notequal('', maparg('<C-b>', 's'))
 call assert_equal('', maparg('<C-f>', 'i'))
@@ -751,9 +752,9 @@ call assert_notequal('', maparg('<M-h>n', 'n'))
     "vim-vsnip/plugin/vsnip.vim": "\" vim-vsnip stub plugin.\n"})
             with self.subTest(editor=editor, group='gate'):
                 self.run_editor(editor, """
-let $CFG_DIR = REAL_CFG
+let $LEOVIM_CFG_DIR = REAL_CFG
 call pack#end()
-execute 'source ' . fnameescape($MAIN_DIR . '/plugin/complete.vim')
+execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/plugin/complete.vim')
 call assert_equal('', maparg('<C-f>', 's'))
 call assert_equal('', maparg('<M-h>n', 'n'))
 """.replace('REAL_CFG', quote(real_cfg)))

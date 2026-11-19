@@ -1,7 +1,13 @@
 function! textobj#viw() abort
     set iskeyword-=_ iskeyword-=#
-    call timer_start(300, {-> execute("set iskeyword+=_  iskeyword+=#")})
-    call feedkeys("viwo",'n')
+    if exists('*timer_start')
+        call timer_start(300, {-> execute("set iskeyword+=_  iskeyword+=#")})
+        call feedkeys("viwo",'n')
+    else
+        " Execute the selection before restoring 'iskeyword' when timers are absent.
+        execute 'normal! viwo'
+        set iskeyword+=_ iskeyword+=#
+    endif
 endfunction
 
 function! textobj#current_line_a() abort

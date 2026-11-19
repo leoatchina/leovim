@@ -285,7 +285,7 @@ endif
 " ------------------------------
 " install packs
 " ------------------------------
-for s:cfg in glob("$PLUG_DIR/*.vim", 0, 1)
+for s:cfg in glob("$LEOVIM_PLUG_DIR/*.vim", 0, 1)
     exec "source " . s:cfg
 endfor
 " ------------------------------
@@ -330,7 +330,7 @@ elseif !pack#get('nocomplete')
         if has('nvim')
             lua require("cfg/builtin")
         else
-            source $CFG_DIR/builtin.vim
+            source $LEOVIM_CFG_DIR/builtin.vim
         endif
     else
         let g:complete_engine = 'mcm'

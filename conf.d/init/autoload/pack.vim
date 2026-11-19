@@ -339,7 +339,7 @@ function! s:source_vim_group(group) abort
         endfor
 
         " 3. 才source，当然只source一次
-        let file = expand('$CFG_DIR/' . a:group . '.vim')
+        let file = expand('$LEOVIM_CFG_DIR/' . a:group . '.vim')
         if filereadable(file)
             let s:vim_sourced[a:group] = 1
             execute 'source ' . fnameescape(file)
@@ -629,7 +629,7 @@ function! pack#begin(plugin_home) abort
     let s:vim_loading = {}
 
     let s:installed_cache = {}
-    for opt_dir in [$LEO_OPT_DIR, $FORK_OPT_DIR, $CLONE_OPT_DIR]
+    for opt_dir in [$LEOVIM_OPT_DIR, $LEOVIM_FORK_OPT_DIR, $LEOVIM_CLONE_OPT_DIR]
         for plug_dir in globpath(opt_dir, '*', 0, 1)
             if isdirectory(plug_dir)
                 let abs_dir = substitute(fnamemodify(plug_dir, ':p'), '[\\/]$', '', '')
@@ -645,8 +645,8 @@ function! pack#begin(plugin_home) abort
     augroup leovim_pack_vim_for
         autocmd!
     augroup END
-    execute 'set rtp^=' . fnameescape($MAIN_DIR)
-    execute 'set rtp+=' . fnameescape($MAIN_DIR . '/after')
+    execute 'set rtp^=' . fnameescape($LEOVIM_MAIN_DIR)
+    execute 'set rtp+=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
     if has('nvim')
         lua require('pack').reset()
     endif
@@ -694,8 +694,8 @@ function! pack#end() abort
     " skipped them (seen-missing-at-end race on slow mounts).
     call s:ensure_rtp(filter(copy(g:pack_order),
                 \ '!pack#lazy(v:val) && pack#installed(v:val)'))
-    execute 'set rtp-=' . fnameescape($MAIN_DIR . '/after')
-    execute 'set rtp+=' . fnameescape($MAIN_DIR . '/after')
+    execute 'set rtp-=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
+    execute 'set rtp+=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
 
 
     call s:prepare_maps()

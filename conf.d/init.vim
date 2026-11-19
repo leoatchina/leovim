@@ -1,5 +1,5 @@
-if v:version < 704 || v:version == 704 && !has('patch-7.4.1578')
-    echoe 'Vim 7.4.1578+ is required when using leovim.'
+if v:version < 704 || v:version == 704 && !has('patch-7.4.1689')
+    echoe 'Vim 7.4.1689+ is required when using leovim.'
     finish
 elseif has('nvim') && !has('nvim-0.12')
     echoe 'Neovim 0.12+ is required.'
@@ -39,18 +39,18 @@ endif
 if empty($LEOVIMD_DIR)
     let $LEOVIMD_DIR = expand('~/.leovim.d')
 endif
-let $PACK_DIR = expand($LEOVIM_DIR . '/pack')
+let $LEOVIM_PACK_DIR = expand($LEOVIM_DIR . '/pack')
 " settings and plugins dirs
-let $CONF_D_DIR = expand($LEOVIM_DIR . '/conf.d')
-let $INIT_DIR = expand($CONF_D_DIR . '/init')
-let $MAIN_DIR = expand($CONF_D_DIR . '/main')
-let $PLUG_DIR = expand($CONF_D_DIR . '/plug')
+let $LEOVIM_CONF_D_DIR = expand($LEOVIM_DIR . '/conf.d')
+let $LEOVIM_INIT_DIR = expand($LEOVIM_CONF_D_DIR . '/init')
+let $LEOVIM_MAIN_DIR = expand($LEOVIM_CONF_D_DIR . '/main')
+let $LEOVIM_PLUG_DIR = expand($LEOVIM_CONF_D_DIR . '/plug')
 " cfg for special plugins
-let $CFG_DIR = expand($MAIN_DIR . '/cfg')
+let $LEOVIM_CFG_DIR = expand($LEOVIM_MAIN_DIR . '/cfg')
 " opt dirs
-let $LEO_OPT_DIR = expand($CONF_D_DIR . '/pack/leo/opt')
-let $FORK_OPT_DIR = expand($PACK_DIR . '/fork/opt')
-let $CLONE_OPT_DIR = expand($PACK_DIR . '/clone/opt')
+let $LEOVIM_OPT_DIR = expand($LEOVIM_CONF_D_DIR . '/pack/leo/opt')
+let $LEOVIM_FORK_OPT_DIR = expand($LEOVIM_PACK_DIR . '/fork/opt')
+let $LEOVIM_CLONE_OPT_DIR = expand($LEOVIM_PACK_DIR . '/clone/opt')
 " --------------------------
 " set rtp && pack path
 " --------------------------
@@ -58,13 +58,13 @@ if exists(':packadd')
     " dedup on re-source, escape for paths containing spaces
     execute 'set packpath-=' . fnameescape($LEOVIM_DIR)
     execute 'set packpath^=' . fnameescape($LEOVIM_DIR)
-    execute 'set packpath-=' . fnameescape($CONF_D_DIR)
-    execute 'set packpath^=' . fnameescape($CONF_D_DIR)
+    execute 'set packpath-=' . fnameescape($LEOVIM_CONF_D_DIR)
+    execute 'set packpath^=' . fnameescape($LEOVIM_CONF_D_DIR)
 endif
-execute 'set rtp-=' . fnameescape($PACK_DIR)
-execute 'set rtp^=' . fnameescape($PACK_DIR)
-execute 'set rtp-=' . fnameescape($INIT_DIR)
-execute 'set rtp^=' . fnameescape($INIT_DIR)
+execute 'set rtp-=' . fnameescape($LEOVIM_PACK_DIR)
+execute 'set rtp^=' . fnameescape($LEOVIM_PACK_DIR)
+execute 'set rtp-=' . fnameescape($LEOVIM_INIT_DIR)
+execute 'set rtp^=' . fnameescape($LEOVIM_INIT_DIR)
 " --------------------------
 " gui_running && OS
 " --------------------------
@@ -136,7 +136,7 @@ for [s:settingname, s:dirname] in items(s:dir_list)
         endif
     endif
 endfor
-" keep netrw history out of rtp dirs: rtp^=$INIT_DIR makes conf.d/init the
+" keep netrw history out of rtp dirs: rtp^=$LEOVIM_INIT_DIR makes conf.d/init the
 " first writable candidate, which would collect a .netrwhist in the repo
 let g:netrw_home = expand('~/.vim')
 " honor `-i NONE` and custom `-i` shada files passed on the command line
@@ -262,9 +262,9 @@ endif
 call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
 " different for vscode and main config
 if utils#is_vscode()
-    execute 'source ' . fnameescape($INIT_DIR . '/vscode.vim')
+    execute 'source ' . fnameescape($LEOVIM_INIT_DIR . '/vscode.vim')
 else
-    execute 'source ' . fnameescape($MAIN_DIR . '/main.vim')
+    execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/main.vim')
 endif
 call pack#end()
 let g:leovim_loaded = 1

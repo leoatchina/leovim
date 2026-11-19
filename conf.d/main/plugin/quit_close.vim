@@ -8,7 +8,12 @@ function! s:autoclose_on_win_enter(timer) abort
 endfunction
 augroup leovim_quit_close
     autocmd!
-    autocmd WinEnter * call timer_start(0, function('s:autoclose_on_win_enter'))
+    if exists('*timer_start')
+        autocmd WinEnter * call timer_start(0, function('s:autoclose_on_win_enter'))
+    else
+        " Closing windows inside WinEnter is unsafe; defer until Vim is idle.
+        autocmd CursorHold * call s:autoclose_on_win_enter(0)
+    endif
 augroup END
 " -------------------------
 " confirm quit

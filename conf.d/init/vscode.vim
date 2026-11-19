@@ -1,4 +1,4 @@
-source $PLUG_DIR/common.vim
+source $LEOVIM_PLUG_DIR/common.vim
 " ------------------------
 " basic enhanced shortcut
 " ------------------------
