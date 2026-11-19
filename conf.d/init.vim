@@ -239,8 +239,10 @@ nnoremap <silent>d<space> :call utils#trim_whitespace()<Cr>
 " ------------------------
 " open_in_other_editor
 " ------------------------
-command! OpenInOther call utils#open_in_other()
-nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
+if has('nvim')
+    command! OpenInOther call utils#open_in_other()
+    nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
+endif
 " ------------------------
 " open url/file under cursor
 " ------------------------
