@@ -375,7 +375,7 @@ function! s:ensure_rtp(names) abort
     for name in a:names
         let dir = substitute(get(get(g:plugs, name, {}), 'dir', ''), "[/\\\\]*$", "", '')
         if dir !=# '' && isdirectory(dir) && index(rtp_dirs, dir) < 0
-            execute 'set rtp^=' . fnameescape(dir)
+            execute 'set rtp^=' . escape(dir, ' ,\')
             call add(rtp_dirs, dir)
         endif
     endfor
@@ -645,8 +645,8 @@ function! pack#begin(plugin_home) abort
     augroup leovim_pack_vim_for
         autocmd!
     augroup END
-    execute 'set rtp^=' . fnameescape($LEOVIM_MAIN_DIR)
-    execute 'set rtp+=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
+    execute 'set rtp^=' . escape($LEOVIM_MAIN_DIR, ' ,\')
+    execute 'set rtp+=' . escape($LEOVIM_MAIN_DIR . '/after', ' ,\')
     if has('nvim')
         lua require('pack').reset()
     endif
@@ -694,8 +694,8 @@ function! pack#end() abort
     " skipped them (seen-missing-at-end race on slow mounts).
     call s:ensure_rtp(filter(copy(g:pack_order),
                 \ '!pack#lazy(v:val) && pack#installed(v:val)'))
-    execute 'set rtp-=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
-    execute 'set rtp+=' . fnameescape($LEOVIM_MAIN_DIR . '/after')
+    execute 'set rtp-=' . escape($LEOVIM_MAIN_DIR . '/after', ' ,\')
+    execute 'set rtp+=' . escape($LEOVIM_MAIN_DIR . '/after', ' ,\')
 
 
     call s:prepare_maps()
@@ -710,6 +710,9 @@ function! pack#end() abort
 endfunction
 
 function! pack#update() abort
+    " Re-read packs from scratch so deletions in ~/.vimrc.opt take effect;
+    " CLI-injected packs survive via the snapshot taken in init.vim.
+    let g:packs = copy(get(g:, 'leovim_cli_packs', []))
     let vimrc_opt = expand('~/.vimrc.opt')
     if filereadable(vimrc_opt)
         execute 'source ' . fnameescape(vimrc_opt)

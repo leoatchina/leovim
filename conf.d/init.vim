@@ -7,11 +7,6 @@ elseif has('nvim') && !has('nvim-0.12')
 elseif !has('nvim') && (has('win32') || has('win64')) && v:version < 900
     echoe 'In windows, please update to vim9.0+.'
     finish
-else
-    set nocompatible
-    if !exists('g:packs') || type(g:packs) != type([])
-        let g:packs = []
-    endif
 endif
 " --------------------------
 " load contract
@@ -32,39 +27,41 @@ endif
 " --------------------------
 " set dirs
 " --------------------------
+set nocompatible
 if empty($LEOVIM_DIR)
+    if has('nvim')
+        " bytecode-cache lua modules before the first require()
+        lua vim.loader.enable()
+    endif
     " derive from <sfile> so the tree stays relocatable; resolve() handles symlinked entrypoints
     let $LEOVIM_DIR = fnamemodify(resolve(expand('<sfile>:p')), ':h:h')
+    let $LEOVIM_DIR = substitute($LEOVIM_DIR, '[/\\]\+$', '', '')
+    let $LEOVIMD_DIR = substitute(expand('~/.leovim.d'), '[/\\]\+$', '', '')
+    let $LEOVIM_PACK_DIR = $LEOVIM_DIR . '/pack'
+    " settings and plugins dirs
+    let $LEOVIM_CONF_DIR = $LEOVIM_DIR . '/conf.d'
+    let $LEOVIM_INIT_DIR = $LEOVIM_CONF_DIR . '/init'
+    let $LEOVIM_MAIN_DIR = $LEOVIM_CONF_DIR . '/main'
+    let $LEOVIM_PLUG_DIR = $LEOVIM_CONF_DIR . '/plug'
+    " cfg for special plugins
+    let $LEOVIM_CFG_DIR = $LEOVIM_MAIN_DIR . '/cfg'
+    " opt dirs
+    let $LEOVIM_OPT_DIR = $LEOVIM_CONF_DIR . '/pack/leo/opt'
+    let $LEOVIM_FORK_OPT_DIR = $LEOVIM_PACK_DIR . '/fork/opt'
+    let $LEOVIM_CLONE_OPT_DIR = $LEOVIM_PACK_DIR . '/clone/opt'
+    " --------------------------
+    " set rtp && pack path
+    " --------------------------
+    " rtp/packpath are comma-separated options: escape space, comma and
+    " backslash (fnameescape() would leave ',' unescaped and split the path)
+    if exists(':packadd')
+        " dedup on re-source
+        execute 'set packpath^=' . escape($LEOVIM_DIR, ' ,\')
+        execute 'set packpath^=' . escape($LEOVIM_CONF_DIR, ' ,\')
+    endif
+    execute 'set rtp^=' . escape($LEOVIM_PACK_DIR, ' ,\')
+    execute 'set rtp^=' . escape($LEOVIM_INIT_DIR, ' ,\')
 endif
-if empty($LEOVIMD_DIR)
-    let $LEOVIMD_DIR = expand('~/.leovim.d')
-endif
-let $LEOVIM_PACK_DIR = expand($LEOVIM_DIR . '/pack')
-" settings and plugins dirs
-let $LEOVIM_CONF_DIR = expand($LEOVIM_DIR . '/conf.d')
-let $LEOVIM_INIT_DIR = expand($LEOVIM_CONF_DIR . '/init')
-let $LEOVIM_MAIN_DIR = expand($LEOVIM_CONF_DIR . '/main')
-let $LEOVIM_PLUG_DIR = expand($LEOVIM_CONF_DIR . '/plug')
-" cfg for special plugins
-let $LEOVIM_CFG_DIR = expand($LEOVIM_MAIN_DIR . '/cfg')
-" opt dirs
-let $LEOVIM_OPT_DIR = expand($LEOVIM_CONF_DIR . '/pack/leo/opt')
-let $LEOVIM_FORK_OPT_DIR = expand($LEOVIM_PACK_DIR . '/fork/opt')
-let $LEOVIM_CLONE_OPT_DIR = expand($LEOVIM_PACK_DIR . '/clone/opt')
-" --------------------------
-" set rtp && pack path
-" --------------------------
-if exists(':packadd')
-    " dedup on re-source, escape for paths containing spaces
-    execute 'set packpath-=' . fnameescape($LEOVIM_DIR)
-    execute 'set packpath^=' . fnameescape($LEOVIM_DIR)
-    execute 'set packpath-=' . fnameescape($LEOVIM_CONF_DIR)
-    execute 'set packpath^=' . fnameescape($LEOVIM_CONF_DIR)
-endif
-execute 'set rtp-=' . fnameescape($LEOVIM_PACK_DIR)
-execute 'set rtp^=' . fnameescape($LEOVIM_PACK_DIR)
-execute 'set rtp-=' . fnameescape($LEOVIM_INIT_DIR)
-execute 'set rtp^=' . fnameescape($LEOVIM_INIT_DIR)
 " --------------------------
 " gui_running && OS
 " --------------------------
