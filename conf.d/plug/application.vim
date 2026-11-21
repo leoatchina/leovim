@@ -7,7 +7,7 @@ if !pack#get('nocomplete') && exists('v:true') && exists("##TextChangedP")
     PackAdd 'hrsh7th/vim-vsnip'
 endif
 if pack#planned_cmp()
-    PackAdd 'hrsh7th/nvim-cmp', {'lua': 'cfg.cmp'}
+    PackAdd 'hrsh7th/nvim-cmp', {'deps': 'friendly-snippets', 'lua': 'cfg.cmp'}
     PackAdd 'hrsh7th/cmp-nvim-lsp', {'deps': 'nvim-cmp', 'lua': 'cfg.cmp'}
     PackAdd 'hrsh7th/cmp-nvim-lua', {'deps': 'nvim-cmp', 'lua': 'cfg.cmp'}
     PackAdd 'hrsh7th/cmp-buffer', {'deps': 'nvim-cmp', 'lua': 'cfg.cmp'}
