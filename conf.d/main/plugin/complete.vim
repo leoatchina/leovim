@@ -6,22 +6,15 @@ endif
 " complete options
 " --------------------------
 set completeopt=menu,menuone
-if has('patch-9.0.1568')
-    set sms
-endif
-if has('patch-8.1.1270')
-    set shortmess+=S
-endif
 if has('patch-7.4.1829')
     set shortmess+=a
     set shortmess+=c
 endif
-" completion options settings - based on precise version judgment
-if has('patch-7.4.775')
-    set completeopt+=noselect
+if has('patch-8.1.1270')
+    set shortmess+=S
 endif
-if has('patch-7.4.784')
-    set completeopt+=noinsert
+if has('patch-9.0.1568')
+    set sms
 endif
 if has('nvim')
     set completeopt+=fuzzy

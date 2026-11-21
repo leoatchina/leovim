@@ -4,10 +4,6 @@
 if utils#is_vscode()
     finish
 endif
-augroup leovim_basic
-    autocmd!
-augroup END
-
 " --------------------------
 " vim-quickui: settings in cfg/quickui.vim
 " --------------------------
@@ -80,16 +76,6 @@ if pack#planned('vim-translator')
         xmap <silent>q\ <Plug>TranslateV
     endif
 endif
-if pack#planned('dash.vim')
-    nmap q: :Dash<Space>
-    nmap q? <Plug>DashGlobalSearch
-    nmap q/ <Plug>DashSearch
-elseif pack#planned('zeavim.vim')
-    nmap q: :Zeavim<Space>
-    nmap q? <Plug>ZVKeyDocset
-    nmap q/ <Plug>Zeavim
-    xmap q/ <Plug>ZVVisSelection
-endif
 " map_K
 function! s:k()
     if index(['vim', 'help'], &ft) >= 0
@@ -110,7 +96,5 @@ nnoremap <silent>K :K<Cr>
 " helpful
 " --------------------------
 if pack#installed('helpful.vim')
-    augroup leovim_basic
-        autocmd FileType vim,lua,help nnoremap <M-M> :HelpfulVersion<Space>
-    augroup END
+    autocmd FileType vim,lua,help nnoremap <M-M> :HelpfulVersion<Space>
 endif
