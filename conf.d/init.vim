@@ -244,6 +244,7 @@ nnoremap <silent>gx :OpenLink<cr>
 " -----------------------------------------------------------
 " start pack install
 " -----------------------------------------------------------
+call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
 let s:vimrc_opt = expand('~/.vimrc.opt')
 if filereadable(s:vimrc_opt)
     execute 'source ' . fnameescape(s:vimrc_opt)
@@ -256,7 +257,6 @@ if has('nvim')
     nnoremap <silent><nowait>g<tab> :OpenInOther<Cr>
     lua require('utils')
 endif
-call pack#begin(expand("$LEOVIMD_DIR/pack/add/opt"))
 " different for vscode and main config
 if utils#is_vscode()
     execute 'source ' . fnameescape($LEOVIM_INIT_DIR . '/vscode.vim')
