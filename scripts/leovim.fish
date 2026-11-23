@@ -174,6 +174,19 @@ end
 
 # bash 版 z.sh 不适用于 fish；跳转由上方 z.lua 提供
 
+# conda 懒加载: fish 不读 bash 的 conda init 块；首次调用 conda 时自动跑 shell.fish hook
+# （等效 conda init fish 的功能，但不在每次启动时跑 python，零启动开销）
+# 依赖: ~/miniconda3（con 造链接类别名 cfi/cpi/CM 同样假定该路径）
+function conda --description 'conda 懒加载: 首次调用自动初始化 fish 集成'
+    set -l hook (/home/leo/miniconda3/bin/conda "shell.fish" hook | string collect)
+    if test -n "$hook"
+        eval $hook
+        conda $argv
+    else
+        /home/leo/miniconda3/bin/conda $argv
+    end
+end
+
 function en --description "conda activate env picked via fzf"
     conda activate (conda info --env | grep -v "^#" | fzf --reverse | awk '{print $NF}')
 end
