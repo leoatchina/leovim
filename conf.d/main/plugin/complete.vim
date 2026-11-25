@@ -5,7 +5,7 @@ endif
 " --------------------------
 " complete options
 " --------------------------
-set completeopt=menu,menuone
+set completeopt=menu,menuone,noselect,noinsert
 if has('patch-7.4.1829')
     set shortmess+=a
     set shortmess+=c

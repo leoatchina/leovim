@@ -3,7 +3,6 @@ augroup leovim_builtin
 augroup END
 
 set autocomplete
-set completeopt=popup,menuone,noselect
 " ============================================================
 " 点号后自动触发 omnifunc（如 os.path.isf）
 " ============================================================
