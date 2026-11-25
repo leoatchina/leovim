@@ -1,2 +1,0 @@
-ERR 2026-11-25T14:40:52.788 ?.94       vim_mktempdir:5206: tempdir root has invalid permissions (40777): /tmp/nvim.leo
-ERR 2026-11-25T14:41:06.661 ?.82       vim_mktempdir:5206: tempdir root has invalid permissions (40777): /tmp/nvim.leo
