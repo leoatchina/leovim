@@ -291,14 +291,16 @@ endfor
 " ------------------------------
 " <M-Key> map
 " ------------------------------
-for k in s:metacode_group
-    let mkey = '<M-'. k . ">"
-    exec "set " . mkey . "=\e" . k
-    let modes = ['n', 'x', 'o', 'i']
-    for mode in modes
+let s:meta_modes = ['n', 'x', 'o', 'i']
+for s:k in s:metacode_group
+    let s:mkey = '<M-' . s:k . '>'
+    if !has('nvim')
+        exec 'set ' . s:mkey . "=\e" . s:k
+    endif
+    for s:mode in s:meta_modes
         " maparg returns non-empty characters if mapping exists in that mode
-        if empty(maparg(mkey, mode))
-            exec(mode . "map " . mkey . " <Nop>")
+        if empty(maparg(s:mkey, s:mode))
+            exec s:mode . 'map ' . s:mkey . ' <Nop>'
         endif
     endfor
 endfor
