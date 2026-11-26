@@ -106,7 +106,8 @@ function! pack#installed_snacks() abort
 endfunction
 
 function! pack#installed_fuzzbox() abort
-    return pack#installed('fuzzbox.vim')
+    return v:version >= 900 && has('vim9script') && has('popupwin')
+                \ && pack#installed('fuzzbox.vim')
 endfunction
 
 function! pack#installed_lsp() abort

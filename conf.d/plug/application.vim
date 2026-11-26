@@ -210,7 +210,7 @@ if has('nvim')
     PackAdd 'Bekaboo/dropbar.nvim', {'lua': 'cfg.dropbar'}
 elseif v:version >= 800
     PackAdd 'ryanoasis/vim-devicons'
-    if has('vim9script') && has('popupwin')
+    if v:version >= 900 && has('vim9script') && has('popupwin')
         PackAdd 'fuzzbox.vim', {'vim': 'fuzzbox'}
     endif
 endif
