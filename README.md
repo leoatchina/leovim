@@ -11,34 +11,26 @@
 | 功能 | 实现与配置入口 |
 |---|---|
 | 补全、片段与语言服务 | builtin / mucomplete / Coc / nvim-cmp / blink.cmp；[`application.vim`](conf.d/plug/application.vim)、[`complete.vim`](conf.d/main/plugin/complete.vim)、[`lsp.lua`](conf.d/main/lua/lsp.lua) |
-| 文件、内容与符号搜索 | FZF、LeaderF；未安装两者时 Neovim 使用 Snacks、Vim9 使用 Fuzzbox 托底；LSP、Ctags/Gtags 与 Grep；[`search.vim`](conf.d/main/plugin/search.vim)、[`tags.vim`](conf.d/main/plugin/tags.vim) |
-| 语法树与文本对象 | 符合版本条件时使用 Treesitter，另有 Vim 文本对象插件；[`treesitter.lua`](conf.d/main/lua/treesitter.lua)、[`textobj.vim`](conf.d/init/plugin/textobj.vim) |
-| 文件树、符号侧栏与状态栏 | 根据已选插件启用；[`sidebar.vim`](conf.d/main/plugin/sidebar.vim)、[`cfg/tagbar.vim`](conf.d/main/cfg/tagbar.vim)（通过 `vim: tagbar` 配置组加载）、[`lightline.vim`](conf.d/main/cfg/lightline.vim) |
+| 文件、内容与符号搜索 | 默认优先级 `Snacks → Fuzzbox → LeaderF → fzf`（部分内容/目录搜索入口按后端能力动态选择）；LSP、Ctags/Gtags 与 Grep；[`file.vim`](conf.d/main/plugin/file.vim)、[`search.vim`](conf.d/main/plugin/search.vim)、[`tags.vim`](conf.d/main/plugin/tags.vim) |
+| 语法树与文本对象 | Neovim 0.12+ 启用 `nvim-treesitter`（`main` 分支），另有 Vim 文本对象插件；[`treesitter.lua`](conf.d/main/lua/treesitter.lua)、[`textobj.vim`](conf.d/init/plugin/textobj.vim) |
+| 格式化 | Neovim LSP 环境使用 `conform.nvim`，其余环境支持 `Neoformat` / 内置缩进；[`lsp.lua`](conf.d/main/lua/lsp.lua)、[`format.vim`](conf.d/main/plugin/format.vim) |
+| 文件树、符号侧栏与状态栏 | 根据已选插件启用（侧栏默认不抢焦点）；[`sidebar.vim`](conf.d/main/plugin/sidebar.vim)、[`cfg/tagbar.vim`](conf.d/main/cfg/tagbar.vim)（通过 `vim: tagbar` 配置组加载）、[`lightline.vim`](conf.d/main/cfg/lightline.vim) |
 | 主题、窗口与标签页 | [`scheme.vim`](conf.d/main/plugin/scheme.vim)、[`window.vim`](conf.d/main/plugin/window.vim)、[`tab.vim`](conf.d/main/plugin/tab.vim) |
-| Git | Fugitive、GV、LeaderF Git、可选 LazyGit；[`git.vim`](conf.d/main/plugin/git.vim) |
-| 异步任务与文件运行 | AsyncRun / AsyncTasks；[`run.vim`](conf.d/main/plugin/run.vim)、[`任务模板`](conf.d/tasks/) |
-| 调试 | Vimspector、nvim-dap 或 Vim termdebug；[`debug.vim`](conf.d/main/plugin/debug.vim)、[`cfg/vimspector.vim`](conf.d/main/cfg/vimspector.vim)、[`cfg/dap.vim`](conf.d/main/cfg/dap.vim) |
-| 终端、REPL 与 AI CLI | Floaterm 及本地增强插件；[`terminal.vim`](conf.d/main/plugin/terminal.vim)、[`repl.vim`](conf.d/main/plugin/repl.vim)、[`vim-floaterm-enhance`](conf.d/pack/leo/opt/vim-floaterm-enhance/) |
+| Git | Fugitive、GV、LeaderF Git、diffview-plus、gitsigns / signify、可选 LazyGit；[`git.vim`](conf.d/main/plugin/git.vim) |
+| 异步任务与文件运行 | AsyncRun / AsyncTasks；[`run.vim`](conf.d/main/plugin/run.vim)、[`cfg/asynctasks.vim`](conf.d/main/cfg/asynctasks.vim)、[`任务模板`](conf.d/tasks/) |
+| 调试 | Vimspector 或 nvim-dap；[`debug.vim`](conf.d/main/plugin/debug.vim)、[`cfg/vimspector.vim`](conf.d/main/cfg/vimspector.vim)、[`cfg/dap.vim`](conf.d/main/cfg/dap.vim) |
+| 终端、REPL 与 AI CLI | Floaterm 及本地增强插件；[`cfg/floaterm.vim`](conf.d/main/cfg/floaterm.vim)、[`vim-floaterm-enhance`](conf.d/pack/leo/opt/vim-floaterm-enhance/) |
 | 会话与文件历史 | Startify、FZF 会话选择与历史工具；[`session.vim`](conf.d/main/plugin/session.vim)、[`history.vim`](conf.d/main/plugin/history.vim) |
 | 项目文件模板 | 新建 `.gitignore`、`.gitconfig`、`.lintr`、`.Rprofile`、`.wildignore`、`.radian_profile` 时插入对应模板；[`set.vim`](conf.d/init/plugin/set.vim)、[`templates`](conf.d/templates/) |
 
 新建文件时插入模板不等于自动为所有项目创建这些文件。离线运行也需要事先准备所选插件、语言服务器及外部工具。
 
-Fuzzbox 通过 `pack/clone/opt/update-clone.sh` 克隆到本地 opt，再由 `init.vim` 在 `plug#end()` 前通过 `source $LEOVIM_CFG_DIR/fuzzbox.vim` 设置选项、`PackAdd 'fuzzbox.vim'` 注册。条件是未安装 LeaderF/FZF、非 Neovim，且有 vim9script/popupwin；不是只检查是否声明。默认插件快捷键关闭，后备沿用 `<Leader>b`、`<Leader>u`、`<Leader>m`、`<M-l><M-l>` 和 `<Leader>T`。
+### Picker / Fuzzyfinder 说明
 
-Fuzzbox 使用顶部输入、结果自上而下的布局；`Ctrl-j` 向下、`Ctrl-k` 向上，同时保留 `Ctrl-n/p` 和方向键。
+通用选择器与模糊查找的默认回退优先级依次为 **`Snacks → Fuzzbox → LeaderF → fzf`**（部分场景如内容搜索 `<Leader>/`、`<C-f>` 或配置目录搜索仍按功能直接选用 FZF / LeaderF）。通用打开位置快捷键约定为：`<Enter>` 当前缓冲区、`<C-t>` 新标签页、`<C-x>` 水平分屏、`<C-]>` 垂直分屏。
 
-`cfg/fuzzbox.vim` 提供 `FuzzySearch [词]`（当前目录）、`FuzzySearchAll [词]`（`utils#get_root_dir()`）和 `FuzzySearchGit [词]`（`git#root_dir()` 下的 Git 跟踪文件）。三者分别有 `Last` 后缀命令，重用各自上次传入的词，互不覆盖。`<Tab>`、`<Leader>`、`\` 三组搜索映射分别使用上述范围，包括选区、寄存器、文件名和目录名预填；`s*`、`z*` 不变。内容行先由 rg（无 rg 时用 grep）或 git grep 枚举，再由 Fuzzbox 异步模糊筛选，不是 live grep；大仓库会读取并保留较多内容，匹配范围包含路径及正文。文件筛选与内容模糊筛选忽略大小写；`FuzzyGrep` 经 rg/ugrep 时同样以 `-i` 强制忽略大小写。
-
-Fuzzbox 文件入口：`<Leader>p` → `FuzzyRootFiles [词]`，使用 `utils#get_root_dir()`；`<C-p>` → `FuzzGitFiles [词]`，使用 `utils#get_vcs_dir()` 与 `git ls-files`。`\F` 支持寄存器或选区预填。
-
-Snacks 同样克隆在 `pack/clone/opt/snacks.nvim`，由 `update-clone.sh` 维护，使用 `PackAdd 'snacks.nvim'` 注册，不交给 vim-plug 下载。Neovim 0.9.4+ 在启动时执行 [`cfg/snacks.lua`](conf.d/main/lua/cfg/snacks.lua)，启用 input / picker，接管 `vim.ui.input` 和 `vim.ui.select`，替代 dressing.nvim；这部分不受 FZF / LeaderF 是否安装影响。Dropbar 不再覆盖 `vim.ui.select`。
-
-仅在 FZF、LeaderF 都未安装时，通用文件、缓冲区、历史与搜索快捷键才回退到 Snacks；已有 FZF / LeaderF 的优先级保留。无论是否安装它们，都可以通过唯一的自定义 Snacks 命令 `:SnacksPicker` 打开内置 picker 总菜单（例如诊断、LSP、撤销历史、tags 等，各自仍需相应数据或服务）。Snacks 选择器使用 `Ctrl-j/k` 上下移动，`Ctrl-]` 垂直分屏打开。文件枚举无需 fzf，内容搜索需要 rg。模糊筛选与 rg / git grep 内容搜索均忽略大小写，不会因输入大写而切换为大小写敏感。
-
-Snacks 跳转期间会临时清空 `switchbuf`，防止 `useopen` 复用即将关闭的预览浮窗；动作结束（包括报错）后恢复原值。项目 / VCS 路径使用原始 Lua 路径，支持目录名中的空格，不把 Ex 命令转义后的字符串交给 finder。
-
-这里只自动启用 input / picker，不默认打开 dashboard、notifier、scroll 或终端等其他模块，避免覆盖现有启动页、通知和 Floaterm 配置。
+- **Snacks（Neovim 0.12+）**：随仓库位于 `pack/clone/opt/snacks.nvim`，由 [`application.vim`](conf.d/plug/application.vim) 通过 `PackAdd 'snacks.nvim', {'lua': 'cfg.snacks'}` 注册，配置见 [`cfg/snacks.lua`](conf.d/main/lua/cfg/snacks.lua)。启用 `bigfile`、`words`、`input`、`explorer`、`notifier`、`image`（关闭 math）与 `picker`（接管 `vim.ui.input` 和 `vim.ui.select`）；`indent` 默认关闭，可用 `<Leader>I` 切换；不默认启用 `dashboard`、`scroll` 或 `terminal` 模块。提供 `:SnacksPicker` 总菜单、`<Leader>fo` / `<M-o>` 文件浏览器、`<Leader>fe` / `<Leader>fs` Scratch、`<M-k>n` 通知历史、`ZF` / `ZO` Zen/Zoom 模式。选择器按单次 `<Esc>` 关闭，`Ctrl-j/k` 移动、`Ctrl-f/b` 预览逐行滚动；跳转期间临时清空 `switchbuf` 避免复用预览浮窗；模糊筛选与 rg / git grep 搜索忽略大小写。
+- **Fuzzbox（Vim 9）**：随仓库位于 `pack/clone/opt/fuzzbox.vim`，在非 Neovim 且支持 `vim9script` 与 `popupwin` 时由 [`application.vim`](conf.d/plug/application.vim) 通过 `PackAdd 'fuzzbox.vim', {'vim': 'fuzzbox'}` 注册，配置见 [`cfg/fuzzbox.vim`](conf.d/main/cfg/fuzzbox.vim)。关闭插件默认映射，采用顶部下拉布局，`Ctrl-j/k` 上下移动，`Ctrl-f/b` 滚动预览（每次 3 行），rg / ugrep 均追加 `-i` 强制忽略大小写。提供 `FuzzyRootFiles [词]`（`utils#get_root_dir()`）和 `FuzzGitFiles [词]`（`utils#get_vcs_dir()` + `git ls-files`），对应 `<Leader>p`、`<C-p>` 与 `\F`。
 
 ## 2. 系统要求与补全选型
 
@@ -46,13 +38,13 @@ Snacks 跳转期间会临时清空 `switchbuf`，防止 `useopen` 复用即将�
 
 | 用途 | 当前配置条件 |
 |---|---|
-| 配置入口 | Vim 7.4.399+ 或 Neovim 0.11+；Windows 上的 Vim 另要求 9.0+ |
-| VSCode Neovim 分支 | Neovim 0.11+，并安装 VSCode 的 `vscode-neovim` 扩展 |
+| 配置入口 | Vim 7.4.1689+ 或 Neovim 0.12+；Windows 上的 Vim 另要求 9.0+ |
+| VSCode Neovim 分支 | Neovim 0.12+，并安装 VSCode 的 `vscode-neovim` 扩展 |
 | 安装与更新 | Git；Unix 安装脚本使用 Bash，下载步骤还会调用 curl / wget、tar 等工具 |
 | Coc | `coc` 开关、检测到 Node.js 24+，且 `has('patch-9.0.0438')` 成立；master 分支安装钩子运行 `npm ci` |
-| Neovim 原生 LSP | Neovim 0.11+，并选择 `cmp`、`blink` 或 `blink.lua` |
-| Treesitter | Neovim 0.9.2+ 且低于 0.12，`g:nvim_treesitter_install` 为真；模板默认在 Unix 启用此开关 |
-| Vimspector | 编辑器内可用的 Python 3.10+；Vim 8.2.4797+ 或 Neovim 0.8+，具体选择见第 7.7 节 |
+| Neovim 原生 LSP | Neovim 0.12+，并选择 `cmp` 或 `blink` |
+| Treesitter | Neovim 0.12+、`g:nvim_treesitter_install` 为真（Unix 默认开启），且 `tree-sitter` CLI、`curl`、`tar` 可执行 |
+| Vimspector | 编辑器内可用的 Python 3.10+；Vim 8.2.4797+，或 Neovim 且未选原生 LSP，具体选择见第 7.7 节 |
 
 最低入口版本只保证通过入口检查，不保证所有可选插件能在该版本运行。语言服务器、调试器、AI CLI、解释器及编译器有各自的运行要求。Ctags/Gtags、ripgrep、FZF、Python provider 等按所选功能准备，不是互相的替代品。
 
@@ -64,19 +56,18 @@ LeaderF 的 Gtags 解析器标签默认复用 `$GTAGSLABEL`：Pygments 导入成
 
 ### 2.2. 补全引擎
 
-在 `~/.vimrc.opt` 中选择所需方案。高级引擎声明顺序为 **cmp → blink → Coc**，不要同时启用多个方案来依赖这个优先级。
+在 `~/.vimrc.opt` 中选择所需方案（或使用对应启动脚本 `ni.sh` / `nv.sh` / `vi.sh`）。高级引擎插件声明顺序为 **cmp → blink → coc**，不要同时启用多个方案来依赖该优先级。
 
 | 方案 | 配置方式 | 说明 |
 |---|---|---|
-| nvim-cmp | `call pack#add('cmp')` | Neovim 0.11+，配合原生 LSP |
-| blink.cmp | `call pack#add('blink')` | Neovim 0.12+；统一使用 Lua matcher，无需 Cargo 或原生匹配库 |
-| blink Lua 方案 | `call pack#add('blink.lua')` | 同样使用 Lua matcher |
+| nvim-cmp | `call pack#add('cmp')` | Neovim 0.12+，配合原生 LSP 与 `vim-vsnip` |
+| blink.cmp | `call pack#add('blink')` | Neovim 0.12+（`main` 分支 + `blink.lib` + `blink-cmp-deps`）；统一使用 Lua matcher（无需 Cargo），以 `vim-vsnip` 为片段引擎 |
 | Coc | `call pack#add('coc')` | 满足上表 Node.js 和编辑器检测条件后声明插件；通过 Coc 扩展提供语言功能 |
-| builtin | 不选择高级引擎，也不强制 `mcm` | Neovim 0.11+ 或 Vim 9.1.1590+ 自动选择原生补全；不等于自动启用完整 LSP 配置 |
+| builtin | 不选择高级引擎，也不强制 `mcm` | Neovim 0.12+ 或 Vim 9.1.1590+ 自动选择原生补全；不等于自动启用完整 LSP 配置 |
 | mucomplete | `call pack#add('mcm')`，或旧编辑器自动回退 | 路径、omni、关键字、字典等补全；不需要 Node.js |
 | 关闭基础补全回退 | `call pack#add('nocomplete')` | 同时不要选择高级补全引擎 |
 
-高级插件已声明但尚未安装时，当前会话会回退到 builtin / mucomplete。安装后重启编辑器再检查 `g:complete_engine`。代码片段主要由 vim-vsnip、friendly-snippets 和 [`conf.d/snippets/`](conf.d/snippets/) 提供，实际按键随补全方案变化。
+高级插件已声明但尚未安装时，当前会话会回退到 builtin / mucomplete。安装后重启编辑器再检查 `g:complete_engine`。代码片段主要由 `vim-vsnip`、`friendly-snippets` 和 [`conf.d/snippets/`](conf.d/snippets/) 提供，实际按键随补全方案变化。
 
 仓库的 [`opt.vim`](conf.d/init/opt.vim) 是开关示例：语言、调试、Coc、cmp、blink 等 `pack#add` 行多数默认注释，不应把示例当作已启用配置。
 
@@ -104,11 +95,11 @@ cd ~/.leovim
 | 命令 | 额外行为 |
 |---|---|
 | `./install.sh normal no` | 跳过最后的插件更新步骤，仍会执行基础配置和 `leovim.unix` 联网步骤 |
-| `./install.sh basic` | 增加 Neovim、nvm / Node.js 安装步骤 |
+| `./install.sh basic` | 增加 Neovim、z.lua、nvm / Node.js 安装步骤 |
 | `./install.sh all` | 在 basic 基础上增加 Rust、gvm 安装步骤，可能运行外部安装脚本 |
-| `./install.sh neovim` | 当前下载脚本指定的 Neovim **v0.11.7**，不是自动选择最新版本 |
+| `./install.sh neovim` | 调用 [`scripts/install-neovim.sh`](scripts/install-neovim.sh) 安装固定版本 Neovim **v0.12.5**（带 SHA-256 校验与备份回滚） |
 | `./install.sh nvm` | 安装/更新 nvm，安装 Node.js 24 并设为默认版本 |
-| `./install.sh rc` | 单独处理 Bash/Zsh 配置，可能询问是否备份已有配置 |
+| `./install.sh rc` | 单独处理 Bash/Zsh/Fish 配置，Bash/Zsh 模式可能询问是否备份已有配置 |
 | `./install.sh leotmux` | 安装/更新 leotmux、TPM、tmux-fzf，可能链接 `~/.tmux.conf` |
 
 安装步骤依赖网络、平台、可执行文件及权限，不承诺 `all` 能在任意环境一次成功。执行前可先阅读 [`install.sh`](install.sh)。
@@ -163,28 +154,28 @@ git pull
 │   │   ├── opt.vim           # 用户开关模板
 │   │   ├── vscode.vim        # VSCode Neovim 分支
 │   │   ├── keybindings.json  # VSCode 键位参考
-│   │   ├── autoload/         # utils、pack 等工具
+│   │   ├── autoload/         # utils、pack、git、textobj 工具
 │   │   ├── plugin/           # 基础设置、文件类型检测、文本对象
 │   │   ├── ftplugin/         # 随仓库维护的文件类型配置
 │   │   └── lua/              # Neovim 工具模块
 │   ├── plug/                 # 插件声明：application/common/languages/symbol/zfvim
 │   ├── main/
-│   │   ├── main.vim          # 环境检测和插件声明加载
+│   │   ├── main.vim          # 环境检测、插件声明加载与补全兜底
+│   │   ├── cfg/              # 按配置组加载的 Vimscript 单项配置
 │   │   ├── plugin/           # 各功能模块
 │   │   ├── autoload/         # vim-plug 等运行时函数
-│   │   ├── lua/              # LSP、Treesitter 与 cfg 插件模块
+│   │   ├── lua/              # pack 调度器、LSP、Treesitter 与 cfg/*.lua 模块
 │   │   └── after/
-│   │       ├── cfg/          # 按条件 source 的 Vimscript 配置
-│   │       └── lsp/          # 语言服务器 Lua 配置
-│   ├── pack/leo/opt/         # 本地插件，包含 Floaterm 增强
+│   │       └── lsp/          # 语言服务器原生 Lua 配置（vim.lsp.config）
+│   ├── pack/leo/opt/         # 本地插件，包含 vim-floaterm-enhance、fzf-registers/tabs
 │   ├── snippets/             # VSCode 格式片段
 │   ├── tasks/                # AsyncTasks 全局任务和示例
 │   ├── templates/            # 新文件模板
 │   ├── dap/                  # nvim-dap 单个配置对象模板
 │   └── vimspector/           # Vimspector 完整项目模板
-├── pack/                     # 随仓库提供的插件、主题和基础运行时
-├── scripts/                  # 启动、打包和 shell 工具
-├── docs/                     # 补充记录
+├── pack/                     # 随仓库提供的插件（clone/fork）、主题和基础运行时
+├── scripts/                  # 启动脚本、Neovim 安装器、打包和 shell 配置
+├── tests/                    # 自动化测试（pack_loader、install_neovim、lsp_usage）
 ├── fonts/                    # 字体
 ├── assets/                   # 图片等资源
 ├── install.sh / install.cmd
@@ -195,21 +186,20 @@ git pull
 
 ```mermaid
 flowchart TD
-    A[conf.d/init.vim] --> B[目录与运行时路径、扫描本地 opt 插件]
-    B --> C[加载 ~/.vimrc.opt]
-    C --> D[plug#begin 与 PackAdd]
+    A[conf.d/init.vim] --> B[目录与 runtimepath、启用 vim.loader]
+    B --> C[pack#begin 扫描本地 opt 插件并初始化 vim-plug]
+    C --> D[加载 ~/.vimrc.opt]
     D --> F{VSCode 模式?}
     F -->|是| G[init/vscode.vim]
-    F -->|否| H[main/main.vim：环境检测与 plug 声明]
-    G --> J[确认已安装补全引擎或选择基础回退]
-    H --> J
-    J --> K[plug#end]
-    K --> L[Vim 启动阶段加载 plugin 配置]
+    F -->|否| H[main/main.vim：环境检测、plug 声明与补全兜底]
+    G --> K[pack#end：校验依赖、预载 Vim cfg、plug#end、完成 Lua 配置组]
+    H --> K
+    K --> L[Vim 启动阶段加载 plugin/ 模块]
 ```
 
-`after/cfg/*.vim` 不会全部自动执行；功能模块按条件 `source` 它们。Lua 文件也由对应的 `require` 加载，不是因为放在 `lua/` 下就全部自动执行。
+`conf.d/main/cfg/*.vim` 不会全部自动执行，而是通过 `PackAdd` 的 `vim` 配置组在对应插件及依赖满足时按条件 `source`；Lua 模块同样由 `PackAdd` 的 `lua` 配置组或对应 `require` 调度执行。
 
-EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf 按 `qf`、render-markdown 按 `markdown`/`vimwiki` 加载。原快捷键不变。
+EasyAlign、GV、vim-header、vim-translator、Neoformat、Aerial 按命令/映射懒加载；nvim-bqf 按 `qf`、render-markdown.nvim 按 `markdown`/`vimwiki`、nvim-treesitter-context 按 `toml`/`yaml`/`json`、R.nvim 按 `r`/`rmd` 按需加载。
 
 ### 4.3. 用户修改放在哪里
 
@@ -221,7 +211,7 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 
 ## 5. VSCode Neovim
 
-安装 VSCode 的 `vscode-neovim` 扩展，准备 Neovim 0.11+。将入口配置指向 `conf.d/init.vim`，例如 `settings.json`：
+安装 VSCode 的 `vscode-neovim` 扩展，准备 Neovim 0.12+。将入口配置指向 `conf.d/init.vim`，例如 `settings.json`：
 
 ```json
 {
@@ -242,7 +232,7 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 | 按键记法 | 实际按法 |
 |---|---|
 | `<Leader>` | 空格 |
-| `<LocalLeader>` | `q` |
+| `<LocalLeader>` | `\`（反斜杠） |
 | `<M-e>D` | 先按 `Alt+e`，再按大写 `D` |
 | `<M-+>` | `Alt++` |
 
@@ -255,9 +245,9 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 | `<M-j>` | 打开光标下文件 |
 | `<M-k>` | 功能开关、信息与命令 |
 | `<M-l>` | 语言服务及行搜索 |
-| `<M-r>` | 任务选择命令，不是多键前缀 |
+| `<M-a>` | AsyncTasks 任务选择（FZF，单键触发） |
 | `<M-e>` / `<M-m>` | 调试控制 / 调试窗口 |
-| `<M-i>` / `<M-a>` | AI CLI / REPL |
+| `<M-i>` / `<M-r>` | AI CLI / REPL |
 | `<M-g>` | Git |
 | `s`、`;`、`,`、`[`、`]`、`<Tab>`、`\` | 按模块提供跳转、移动、窗口等组合键 |
 
@@ -289,14 +279,17 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 
 | 按键 | 功能与条件 |
 |---|---|
-| `<Leader>ff` | 当前目录文件搜索，按配置使用 LeaderF / FZF 等 |
-| `<Leader>p` | 在版本控制目录下搜索文件，不等于 `git ls-files` |
-| `<C-p>` | 文件搜索入口，具体后端与目录以当前映射为准，不是固定的树浏览器 |
+| `<Leader>ff` | 当前目录文件搜索（默认优先级 `Snacks → Fuzzbox → LeaderF → fzf`） |
+| `<Leader>p` | 项目根目录（`utils#get_root_dir()`）文件搜索 |
+| `<C-p>` | 版本控制根目录（`utils#get_vcs_dir()`）文件搜索 |
+| `<Leader>fo` / `<M-o>` | Snacks 文件浏览器（Neovim + Snacks；`<M-o>` 在 GUI/Windows 下生效） |
+| `<Leader>fe` / `<Leader>fs` | 打开 / 选择 Snacks Scratch 缓冲区（Neovim + Snacks） |
 | `<C-b>` | 文件树侧栏，需已配置对应插件 |
 | `<C-t>` | 符号侧栏：Neovim 安装 Aerial 时统一使用 Aerial（含 Java），保留文件树联动；未安装时及 Vim 下沿用 Vista / Tagbar |
 | 组合侧栏布局 | Fern / NvimTree 在上、Vista / Aerial 在下；仅使用 Tagbar 时，上方使用 Fern（未安装则用 netrw）、下方使用 Tagbar。上下按可用行数取整为 4:6，打开后焦点仍在代码窗口 |
 | `:AerialTreeOpen` | 打开 Aerial 组合布局的封装命令；匹配 `^Aerial.*` 命令懒加载，不切换代码窗口焦点 |
-| `<Leader>Q` | 关闭其他 buffer，不是关闭当前 buffer |
+| `<Leader>b` | 缓冲区列表选择（优先级 `Snacks → Fuzzbox → LeaderF → fzf → quickui`） |
+| `<Leader>B` / `<Leader>Q` | 关闭当前 buffer（`:Bclose!`） / 关闭其他 buffer（`:BdOther`） |
 | `;b` / `,b` | buffer 导航 |
 | `<M-n>` / `<M-p>` | 下一个 / 上一个标签页 |
 | `<M-1>` … `<M-9>` | 按编号切换标签页 |
@@ -308,7 +301,6 @@ EasyAlign、GV、vim-header、vim-translator、Neoformat 按需加载；nvim-bqf
 Startify 启动画面参数在 [`cfg/startify.vim`](conf.d/main/cfg/startify.vim)，会话管理入口由 [`session.vim`](conf.d/main/plugin/session.vim) 提供。不要把可保存会话等同于退出时必定自动保存所有工作。
 
 Vim 的菜单式 WinBar 保留文件名，仅在 `pack#installed_coc()` 成立时读取 [coc-symbol-line](https://github.com/xiyaowong/coc-symbol-line) 的符号路径；没安装 Coc 时保持文件名显示。扩展已加入 Coc 自动安装列表，也可执行 `:CocInstall coc-symbol-line`。使用 `b:coc_symbol_line_full_plain` 显示完整的当前符号路径，不受 `maxItems` 截断；`symbol-line.onlyNearestKinds` 设为空数组，保留同类型嵌套层级。层级仍取决于语言服务器和启用的符号类型。显示前清除高亮和点击格式码，并转义菜单特殊字符；光标停留时刷新，未提供符号时只显示文件名。这是菜单文本展示，不提供扩展状态栏版本的逐符号点击功能。Neovim 的 Dropbar 分支不变。
-
 
 ### 7.2. 配置文件入口
 
@@ -330,14 +322,15 @@ Vim 的菜单式 WinBar 保留文件名，仅在 `pack#installed_coc()` 成立�
 
 | 按键 | 功能 |
 |---|---|
-| `z/` / `z\` | 当前 buffer 搜索光标下词 / 输入搜索词 |
-| `s<CR>` / `s]` | 当前目录搜索光标下词 / 输入搜索词 |
-| `s/` / `s\` | 项目范围搜索光标下词 / 输入搜索词 |
-| `s.` | 重复上次项目搜索 |
-| `<C-f><CR>` | LeaderF / FZF 内容搜索入口 |
-| `<M-l><M-l>` | 当前 buffer 行搜索 |
-| `<M-l><M-a>` | 所有 buffer 行搜索 |
-| Quickfix 中的 `r` | 预填 `cdo!` 替换命令，修改表达式并确认后执行 |
+| `z\` / `z/` | 当前 buffer 搜索光标下词（立即执行） / 预填搜索词 |
+| `s\` / `s]` | 当前目录搜索光标下词（立即执行） / 预填搜索词 |
+| `s<CR>` / `s/` | 项目范围搜索光标下词（立即执行） / 预填搜索词 |
+| `s.` / `s[` | 重复上次项目搜索 / 当前目录搜索 |
+| `<Leader>/` / `\/` / `<Tab>/` | FZF 项目根 / Git 根 / 当前目录内容搜索（需 FZF） |
+| `<C-f><CR>` | LeaderF `rg` 项目内容搜索入口（需 LeaderF + `rg`） |
+| `<M-l><M-l>` | 当前 buffer 行搜索（优先级 `Snacks → LeaderF → fzf`） |
+| `<M-l><M-a>` | 所有 buffer 行搜索（LeaderF / FZF） |
+| Quickfix 中的 `r` / `R` | 预填 `cdo!` 无确认 / 逐项确认替换命令，修改表达式并确认后执行 |
 
 替换前检查 Quickfix 结果范围，保存前检查改动；这不是在任何搜索界面都能直接执行的替换操作。
 
@@ -349,30 +342,35 @@ Vim 的菜单式 WinBar 保留文件名，仅在 `pack#installed_coc()` 成立�
 | `<C-]>` | 垂直分屏跳转定义 |
 | `<M-d>` / `<M-/>` | 定义 / 引用查找，默认走 Quickfix 结果处理 |
 | `<M-D>` / `<M-?>` / `<M-.>` | 声明 / 类型定义 / 实现 |
+| `sj` / `sk` / `sh` | 当前作用域内下一处 / 上一处 / 首次符号引用跳转 |
 | `<C-h>` | 基于 Ctags 的定义预览，不是通用 LSP 文档悬浮 |
 | `K` | 语言文档/悬浮入口，具体取决于补全与语言配置 |
 
 [`tags#lsp_tag_search`](conf.d/main/plugin/tags.vim) 先尝试已安装的 Coc 或 Neovim LSP，未找到且 Ctags 可用时再查 tags。只有 Quickfix 路径中的 `references` / `tags` 未找到时才回退到 `GrepAll`，并非所有定义跳转都会自动全局搜索。
 
-Flash、Easymotion、Treesitter 和 Vim 文本对象是按环境提供的不同实现；不要把全部节点操作视为 Vim / Neovim 通用按键。语法树选区与移动见 [`treesitter.lua`](conf.d/main/lua/treesitter.lua)，其他文本对象见 [`textobj.vim`](conf.d/init/plugin/textobj.vim)。
+Flash、Easymotion、Treesitter 和 Vim 文本对象是按环境提供的不同实现；不要把全部节点操作视为 Vim / Neovim 通用按键。语法树增量选区（`<M-s>` / `<Tab>` / `<M-S>`）与文本对象移动见 [`treesitter.lua`](conf.d/main/lua/treesitter.lua)，其他文本对象见 [`textobj.vim`](conf.d/init/plugin/textobj.vim)。
 
 Neovim 原生 LSP 使用服务器提供的 CodeLens，不再加载独立的引用计数插件。支持 CodeLens 的缓冲区默认启用，提示由 [`lsp.lua`](conf.d/main/lua/lsp.lua) 内的 CodeLens 配置显示在代码行末，不占用上方虚拟行；执行动作仍使用 Neovim 的原生 CodeLens 接口。
 
 | 按键 | Neovim LSP 功能 |
 |---|---|
 | `<M-c>` | 开关本次会话的行末 CodeLens，切换文件及新打开文件沿用该状态 |
-| `<leader>C` | 执行当前行 CodeLens 动作；多项动作时选择 |
-| `<leader>S` | 原引用计数开关已移除 |
+| `gc` | 执行当前行 CodeLens 动作；多项动作时选择 |
 | `<M-C>` | Code Action，不是 CodeLens 开关 |
+| `<F2>` | 重命名符号（`vim.lsp.buf.rename`） |
+| `<C-q>` | 使用 `conform.nvim` 格式化当前文件或选区，未配置格式化器时回退 LSP |
+| `<Leader>S` | 使用 `Snacks.picker` 搜索工作区符号（默认以光标词或选区为关键词） |
+| `<Leader>d` / `<Leader>D` / `<Leader>e` | 使用 `Snacks.picker` 查看当前缓冲区诊断 / 全局诊断 / 全局错误 |
+| `<Leader>o` / `<Leader>O` | 开关诊断显示 / 诊断行尾虚拟文本 |
+| `<Leader>i` | 开关当前缓冲区 Inlay Hints |
 
-CodeLens 的内容和动作由语言服务器决定，例如引用数量、运行测试等；服务器不支持时不会另行计算引用数量。这次 `<M-c>` / `<leader>C` 互换只作用于 [`lsp.lua`](conf.d/main/lua/lsp.lua)，Coc 的按键配置不变。
+CodeLens 的内容和动作由语言服务器决定，例如引用数量、运行测试等；服务器不支持时不会另行计算引用数量。
 
 Coc 诊断默认关闭，沿用 `<leader>o` 开关当前缓冲区诊断；即使开启诊断，文本下划线也默认隐藏。沿用 `<leader>O` 单独开启 / 关闭诊断下划线，切换配色方案时保留当前显示状态；不通过 `diagnostic.highlightLimit: 0` 禁止高亮生成，因此显示开关仍可正常开启。
 
-
 ### 7.5. Git
 
-见 [`git.vim`](conf.d/main/plugin/git.vim)，Git 必须在当前环境可用，部分入口另需 GV、LeaderF 或 LazyGit。
+见 [`git.vim`](conf.d/main/plugin/git.vim)，Git 必须在当前环境可用，部分入口另需 GV、LeaderF、diffview-plus 或 LazyGit。
 Neovim 的 diffview 后端要求 Git ≥ 2.31.0，版本按整数分段比较，不用浮点数。
 
 目录对比 ZFVimDirDiff 的配置位于 [`cfg/zfdirdiff.vim`](conf.d/main/cfg/zfdirdiff.vim)，通过 `vim: zfdirdiff` 加载；在其界面按 `<F1>` 直接新标签页打开该文件，不执行搜索。
@@ -382,22 +380,23 @@ Neovim 的 diffview 后端要求 Git ≥ 2.31.0，版本按整数分段比较，
 | `<M-g>a` | `Git add -A`，会暂存仓库全部改动 |
 | `<M-g>u` | `Git push`，会推送远端 |
 | `<M-g><CR>` | `Git commit -av`，不是仅提交已暂存内容 |
-| `<M-g><M-g>` | Fugitive 仓库图形 log，光标停在提交行后可用 `df` / `Tab` / `Space` 操作 |
-| `<M-g>\` | Fugitive 当前文件 log |
-| `g\` | 当前文件历史列表，依次选择 diffview、LeaderF、GV |
-| `<M-g>o` | 仓库历史列表，依次选择 LeaderF、diffview、GV |
-| `<M-g>s` | GV `-S` 溯源：搜索光标词或可视选区的引入 / 删除历史；命令行保持打开，可追加 Git log 参数 |
-| `<M-g>f` / `<M-g>l` | 文件 / 行历史；diffview 分支也提供文件历史入口 |
+| `<M-g><M-g>` | 预填 `:GV` 提交历史命令（普通/可视模式），光标停在提交行后可用 `df` / `Tab` / `Space` 操作 |
+| `<M-g>/` | GV `-S` 溯源：搜索光标词或可视选区的引入 / 删除历史；命令行保持打开，可追加 Git log 参数 |
+| `<M-g>L` | Fugitive 当前文件简略 log（`Git log --oneline -- %`） |
+| `g\` | 当前文件与 HEAD 对比，依次选择 LeaderF、diffview、Fugitive |
+| `<M-g>\` | 当前文件历史列表，依次选择 LeaderF、diffview、GV |
+| `<M-g>o` / `<M-g>l` | 仓库历史 / 当前行历史列表，依次选择 LeaderF、diffview、GV |
 | `<M-g>d` | diffview 任意双文件对比：`DiffviewDiffFiles {left} {right}` |
 | `<M-g>m` | diffview 文件合并：`DiffviewMergeFiles {output} [{base}] {left} {right}` |
-| `<Tab><Tab>` / `<Tab><CR>` | blame 视图 / 行内 blame 开关，按后端提供 |
-| `<M-g><M-l>` | LazyGit，检测到可执行文件才定义 |
+| `<M-g>b` | 在浏览器中打开当前仓库/文件位置（Neovim + Snacks `gitbrowse`） |
+| `<Tab><Tab>` / `<Tab><CR>` | blame 视图 / 行内 blame 开关，按后端提供（gitsigns / LeaderF） |
+| `<M-g><M-l>` | LazyGit（Neovim + Snacks 走 `Snacks.lazygit()`，否则走 Floaterm；检测到可执行文件才定义） |
 
 Fugitive log 中 `Tab` / `Space` 按当前提交哈希垂直 / 水平对比文件版本；图形连接线等非提交行不关闭列表。GV 溯源保留选区中的引号、空格、特殊字符及换行，支持多行、块选区和 exclusive 选择，不改写用户寄存器。
 
 `<M-g>d` / `<M-g>m` 仅在启用 diffview 时定义，命令行保持打开，填写路径后回车；无需 Git 仓库，含空格的路径需转义或引用。未启用 diffview 时不提供合并后备映射；旧的固定 buffer 编号命令 `GMergeTab` 已移除。
 
-gitsigns 附着到 Git 文件后，会添加以下 buffer 局部映射；暂存键 `<M-g>h` 与 GV 溯源键 `<M-g>s` 分开：
+gitsigns 附着到 Git 文件后，会添加以下 buffer 局部映射：
 
 | 按键 | 模式 | 功能 |
 |---|---|---|
@@ -423,7 +422,7 @@ AsyncRun 配置在 [`run.vim`](conf.d/main/plugin/run.vim)，AsyncTasks 选项�
 | `<M-R>` | `task-run` | 右侧运行当前文件 |
 | `<M-T>` | `task-test` | 标签页终端运行当前文件，不保证自动生成语言测试命令 |
 | `<M-F>` | `task-finalize` | Neovim 使用浮动终端；Vim 使用 Quickfix 路径 |
-| `<M-r>` | — | 打开任务选择入口 |
+| `<M-a>` | — | 打开 AsyncTasks 任务选择列表（FZF） |
 | `<Tab>q` | — | 停止任务 |
 
 项目任务文件按配置查找 `.vim/tasks.ini`、`.git/tasks.ini`、`.vscode/tasks.ini`；用户全局任务放 `~/.leovim.d/tasks/tasks.ini`，仓库通用任务见 [`tasks_common.ini`](conf.d/tasks/tasks_common.ini)。`~/.config/tasks.ini` 不是这里配置的默认全局路径。
@@ -438,9 +437,8 @@ AsyncRun 配置在 [`run.vim`](conf.d/main/plugin/run.vim)，AsyncTasks 选项�
 
 | 方案 | 当前选择条件 | 项目文件 |
 |---|---|---|
-| Vimspector | `debug` 开关、检测到 Python 3.10+；Vim 8.2.4797+，或 Neovim 0.8+ 且未选原生 LSP | 从当前文件目录向上查找 `.vimspector.json` |
-| nvim-dap | 未选中 Vimspector，Neovim 0.9.5+ 且启用 `debug`；原生 LSP 配合 `java` 也会声明该插件 | 默认由项目根目录定位 `.vim/dap.json` |
-| termdebug | 前两种未选中，Vim 8.1+ 且启用 `termdebug` | 使用 Vim 的 GDB 调试配置 |
+| Vimspector | `debug` 开关、检测到 Python 3.10+；Vim 8.2.4797+，或 Neovim 且未选原生 LSP | 从当前文件目录向上查找 `.vimspector.json` |
+| nvim-dap | 未选中 Vimspector，Neovim 0.12+ 且启用 `debug`；原生 LSP 配合 `java` 也会声明该插件 | 默认由项目根目录定位 `.vim/dap.json` |
 
 Vimspector 在 Vim 中运行需要 `+python3`，在 Neovim 中需要可用的 Python 3 provider。安装条件来自 [`application.vim`](conf.d/plug/application.vim)；公共入口与 watch 来自 [`debug.vim`](conf.d/main/plugin/debug.vim)，Vimspector 按键与命令来自 [`cfg/vimspector.vim`](conf.d/main/cfg/vimspector.vim)，nvim-dap 按键与命令来自 [`cfg/dap.vim`](conf.d/main/cfg/dap.vim)。
 
@@ -471,7 +469,6 @@ nvim-dap 底部常驻 REPL 和断点列表，不常驻 Console。`Alt+-` 使用 
 | `<M-m>r` | 浮动打开 REPL，查看 Go 程序输出 |
 | `<M-m>c` | 浮动打开集成终端 Console |
 
-
 #### Vimspector / nvim-dap 按键
 
 | 按键 | 功能 |
@@ -495,7 +492,6 @@ nvim-dap 底部常驻 REPL 和断点列表，不常驻 Console。`Alt+-` 使用 
 | `=` | 未在调试和终端配置中重映射，保留原生缩进操作符行为 |
 | `+` | 未在调试和终端配置中重映射，保留原生向下移动到首个非空白字符的行为 |
 
-
 ### 7.8. 终端与调试窗口分流
 
 Floaterm 操作需要已安装 `vim-floaterm`。普通模式下：
@@ -507,11 +503,11 @@ Floaterm 操作需要已安装 `vim-floaterm`。普通模式下：
 | `Alt+_` | 隐藏 Floaterm | 隐藏 Floaterm | 隐藏 Floaterm |
 | `Alt++` | 选择位置并新建 Floaterm | 选择位置并新建 Floaterm | 选择位置并新建 Floaterm |
 
-插入和终端输入模式的这些 Alt 键直接操作 Floaterm，不走调试分流。`Alt++` 不是移动已有终端。按键引导在 [`terminal.vim`](conf.d/main/plugin/terminal.vim)，Floaterm 选项与 `FloatermOpenPos` 在 [`cfg/floaterm.vim`](conf.d/main/cfg/floaterm.vim)。
+插入和终端输入模式的这些 Alt 键直接操作 Floaterm，不走调试分流。`Alt++` 不是移动已有终端。Floaterm 选项、`FloatermOpenPos` 与终端/AI/REPL 映射均位于 [`cfg/floaterm.vim`](conf.d/main/cfg/floaterm.vim)。
 
 ### 7.9. AI CLI 与 REPL
 
-AI 入口由 Floaterm 增强插件提供；AI CLI 本身需自行安装并完成认证。设置示例放在 `~/.vimrc.opt`：
+AI 与 REPL 入口由本地插件 [`vim-floaterm-enhance`](conf.d/pack/leo/opt/vim-floaterm-enhance/) 与 [`cfg/floaterm.vim`](conf.d/main/cfg/floaterm.vim) 提供；AI CLI 与各语言解释器需自行安装并完成认证。AI 设置示例放在 `~/.vimrc.opt`：
 
 ```vim
 let g:floaterm_ai_programs = [
@@ -524,23 +520,26 @@ let g:floaterm_ai_programs = [
 
 | 按键 | AI 操作 |
 |---|---|
-| `<M-i><M-r>` / `<M-i><CR>` | 交互选择 / 启动默认 AI |
+| `<M-i>o` / `<M-i><CR>` | 交互选择 / 启动默认 AI |
+| `<M-i><M-i>` | 在编辑窗口与 AI 窗口间切换 |
 | `<M-i>l` | 发送当前行或选区并切到 AI |
 | `<M-i>f` / `<M-i>d` | 发送文件路径 / 目录路径 |
 | `<M-i>p` | FZF 选文件发送 |
 | `<M-i><M-l>` / `<M-i><M-f>` / `<M-i><M-d>` / `<M-i><M-p>` | 对应发送操作但保持编辑窗口 |
 | `<M-i><Space>` | 向 AI 终端发送回车 |
 
-REPL 见 [`repl.vim`](conf.d/main/plugin/repl.vim)，实际解释器需可执行：
+REPL 按键（需对应语言解释器可执行）：
 
 | 按键 | REPL 操作 |
 |---|---|
-| `<M-a><M-r>` | 选择并启动 REPL |
-| `<M-a>n` / `<M-a>l` | 发送当前行或选区；前者移动到下一行，后者保留位置 |
-| `<M-a><M-a>` / `<M-a><Space>` | 发送代码块；前者移动光标，后者保留位置 |
-| `<M-a>a` | 发送整文件 |
-| `<M-a>m` / `<M-a>s` / `<M-a>S` | 标记 / 发送 / 显示标记区域 |
-| `<M-a>q` / `<M-a>L` | 退出 / 清屏 |
+| `<M-r>o` / `<M-r><CR>` | 选择并启动 REPL / 发送回车或启动 |
+| `<M-r><M-i>` | 在编辑窗口与 REPL 窗口间切换 |
+| `<M-r>n` / `<M-r>l` | 发送当前行或选区；前者移动到下一行，后者保留位置 |
+| `<M-r><M-r>` / `<M-r><Space>` | 发送代码块（可视模式发送选区）；前者移动光标，后者保留位置 |
+| `<M-r>b` / `<M-r>e` / `<M-r>a` | 发送开头到当前行 / 当前行到末尾 / 整文件 |
+| `<M-r>k` | 发送光标下词或选区 |
+| `<M-r>m` / `<M-r>s` / `<M-r>S` | 标记 / 发送 / 显示标记区域 |
+| `<M-r>q` / `<M-r>L` | 退出 / 清屏 |
 
 ### 7.10. 复制、剪贴板与外部编辑器
 
@@ -583,15 +582,15 @@ Neovim 启动脚本 `n.sh`、`ni.sh`、`nv.sh` 在启动进程时设置 `NVIM_NO
 ### 8.2. 补全与语言服务器
 
 - Coc：检查 `:CocInfo`、`:CocList extensions` 和实际 Node.js 路径。当前配置门槛是 Node.js 24+，不是旧文档的 16.18。
-- Neovim 原生 LSP：检查 `:LspInfo`、`:Mason`，并确认服务器附着到当前 buffer。
+- Neovim 原生 LSP：检查 `:LspInfo`（`<M-l>i`）、`:LspLog`、`:LspRestart`（`<M-l>r`）与 `:Mason`，并确认服务器附着到当前 buffer；也可直接使用 Neovim 0.12 原生 `:lsp` 命令。
 - builtin / mucomplete：不会因为能补全关键字就自动拥有跳转、重命名和诊断能力。
 - 扩展与语言服务器不是一回事。例如 C/C++ 需要实际 clangd，Go 需要 gopls；安装后仍需正确的项目配置、编译选项或模块环境。
 - 先只选择一个高级补全引擎，更新插件并重启。仓库支持的开关以 [`pack.vim`](conf.d/init/autoload/pack.vim) 和插件声明为准，不要照搬其他发行版的 `Lazy` / `Packer` 命令。
-- Neovim 0.12 的 Blink 使用 `main`（v2）及 `blink.lib`；已有 v1 安装需执行 `:PlugInstall`、`:PlugUpdate` 后重启。统一使用 Lua matcher，不构建或下载原生匹配库。Blink 的 `<C-f>/<C-b>` 导航原生 `vim.snippet`，不再安装 vsnip。
-- CMP 命令行路径来源统一为 `async_path`；不再安装未启用的 signature-help 来源和未使用的 selection-range 插件。LSP 生命周期使用原生 `:lsp restart` / `:lsp stop`。
+- Neovim 0.12 的 Blink 使用 `main`（v2）、`blink.lib` 与 `blink-cmp-deps`；已有旧版安装需执行 `:PlugInstall`、`:PlugUpdate` 后重启。统一使用 Lua matcher，不构建或下载原生匹配库；片段引擎与 cmp 保持一致，均使用 `vim-vsnip`，由 [`complete.vim`](conf.d/main/plugin/complete.vim) 统一提供 `<C-f>` / `<C-b>` 跳转。
+- CMP 命令行路径来源统一为 `async_path`；不再安装未启用的 signature-help 来源和未使用的 selection-range 插件。
 - Java 的 `Mev/Mec/Mem` 使用 nvim-java 重构命令，`Mtc/Mtm` 保留调试当前测试类/方法的行为，均为 Java buffer 局部映射；重构命令须等待 JDTLS 附着后才由插件注册。
-- Java 初始化集中在 `cfg/java.lua`，关闭 JDTLS 的客户端符号提供器声明，使服务器正确声明符号能力；Aerial 优先使用 JDTLS，排除会对 Java 返回空符号的 Spring Boot 客户端。
-- 不再安装 R.nvim / Nvim-R；保留普通 R 文件类型设置及独立的 LSP/Coc、REPL 入口。Neovim 使用自带 Rust runtime，不再额外安装 rust.vim。
+- Java 初始化集中在 [`cfg/java.lua`](conf.d/main/lua/cfg/java.lua)，关闭 JDTLS 的客户端符号提供器声明，使服务器正确声明符号能力；Aerial 优先使用 JDTLS，排除会对 Java 返回空符号的 Spring Boot 客户端。
+- R 语言在 Neovim 启用 `r` 开关且检测到 `R` 可执行文件时按 `r` / `rmd` 按需加载 `R-nvim/R.nvim`（配置见 [`cfg/rnvim.lua`](conf.d/main/lua/cfg/rnvim.lua)）。Neovim 使用自带 Rust runtime，不再额外安装 `rust.vim`。
 
 ### 8.3. 调试、REPL 与快捷键
 
