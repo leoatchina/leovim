@@ -114,7 +114,7 @@ cd /d %USERPROFILE%\.leovim
 install.cmd
 ```
 
-[`install.cmd`](install.cmd) 创建缺失的入口配置，处理 Zed 键位链接，并克隆/更新 `~/.leovim.windows`。它与 Unix 安装器并非相同流程：没有 Unix 安装器末尾的插件更新步骤，需进入编辑器执行 `:PlugInstall`。已有 Zed 键位文件会被删除再建立链接，应先备份。
+[`install.cmd`](install.cmd) 创建缺失的入口配置，处理 Zed 键位链接，并克隆/更新 `~/.leovim.windows`。它同时按 `install.sh` 的方式克隆/更新 `~/z.lua`，并向 Windows PowerShell 与已安装的 `pwsh` 的 `$PROFILE` 追加（仅一次）一行 dot-source `scripts/z.ps1`；该脚本仅在 `lua` 与 `~/z.lua/z.lua` 都存在时初始化 `z` 命令。它与 Unix 安装器并非相同流程：没有 Unix 安装器末尾的插件更新步骤，需进入编辑器执行 `:PlugInstall`。已有 Zed 键位文件会被删除再建立链接，应先备份。
 
 ### 3.3. 更新与离线迁移
 

@@ -56,3 +56,22 @@ IF NOT EXIST "%HOME%\.leovim.windows" (
     call cd "%HOME%\.leovim.windows"
     call git pull
 )
+
+REM setup z.lua
+IF NOT EXIST "%HOME%\z.lua" (
+    call git clone https://github.com/skywind3000/z.lua "%HOME%\z.lua"
+) ELSE (
+    call cd "%HOME%\z.lua"
+    call git pull
+)
+
+REM hook z.lua into powershell profiles (Windows PowerShell and pwsh if present)
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$PROFILE.CurrentUserAllHosts"`) do call :install_ps_profile "%%P"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "if (Get-Command pwsh -ErrorAction SilentlyContinue) { pwsh -NoProfile -Command '$PROFILE.CurrentUserAllHosts' }"`) do call :install_ps_profile "%%P"
+goto :eof
+
+:install_ps_profile
+if not exist "%~1" call md "%~dp1"
+findstr /c:"leovim\scripts\z.ps1" "%~1" >nul 2>&1
+if errorlevel 1 echo if (Test-Path "$env:USERPROFILE\.leovim\scripts\z.ps1") { . "$env:USERPROFILE\.leovim\scripts\z.ps1" }>>"%~1"
+goto :eof
