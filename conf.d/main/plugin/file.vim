@@ -53,7 +53,7 @@ elseif pack#installed_fuzzbox()
     nnoremap <silent><nowait><leader>ff :FuzzyFiles<Cr>
     nnoremap <silent><nowait><leader>p :FuzzyRootFiles<Cr>
     nnoremap <silent><nowait><C-p> :FuzzGitFiles<Cr>
-elseif pack#installed_leaderf()
+elseif pack#installed_leaderf() && utils#is_win()
     nnoremap <silent><nowait><leader>ff :LeaderfFile ./<Cr>
     nnoremap <silent><nowait><leader>p  :LeaderfFile <C-r>=utils#get_root_dir()<Cr><Cr>
     nnoremap <silent><nowait><C-p> :LeaderfFile <C-r>=utils#get_vcs_dir()<Cr><Cr>
