@@ -44,6 +44,7 @@ NULL
 .github/
 .tasks/
 .npm/
+.codegraph/
 __pycache__/
 reasonix.toml
 /*.lua
