@@ -161,10 +161,6 @@ cp_n $APP_PATH/scripts/ni.sh $HOME/.local/bin
 # dirdiff
 cp_n $APP_PATH/scripts/dirdiff $HOME/.local/bin
 
-
-# Empty means neovim installed fine (or was not attempted); "yes" makes the
-# plugin step skip the Neovim launchers instead of silently pretending success.
-nvim_install_failed=''
 ########################### install softwares #####################################
 
 if [ $# -gt 0 ]; then
@@ -246,25 +242,26 @@ if [ $# -gt 0 ]; then
     # neovim
     if [[ $mode == 'all' || $mode == 'basic' || $mode == 'neovim' ]]; then
         case "$os" in
-            'macos-arm64') nvim_platform='macos-arm64' ;;
-            'macos-x64')   nvim_platform='macos-x64' ;;
-            'linux-arm64') nvim_platform='linux-arm64' ;;
-            *)             nvim_platform='linux-x86_64' ;;
+            'macos-arm64') nvim_pkg='nvim-macos-arm64' ;;
+            'macos-x64')   nvim_pkg='nvim-macos-x86_64' ;;
+            'linux-arm64') nvim_pkg='nvim-linux-arm64' ;;
+            *)             nvim_pkg='nvim-linux-x86_64' ;;
         esac
-        # The installer verifies the pinned checksum before extracting, keeps the
-        # previous installation as a timestamped backup and rolls back on failure.
-        if [ $mode == 'neovim' ]; then
-            sh "$APP_PATH/scripts/install-neovim.sh" "$nvim_platform" --force || nvim_install_failed='yes'
+        if [ -d ~/.local/$nvim_pkg ] && [ $mode != 'neovim' ]; then
+            info "neovim already installed"
         else
-            sh "$APP_PATH/scripts/install-neovim.sh" "$nvim_platform" || nvim_install_failed='yes'
+            cd ~/.local
+            rm -rf nvim-*
+            if [ $nvim_pkg == 'nvim-linux-x86_64' ]; then
+                wget https://github.com/neovim/neovim-releases/releases/download/v0.12.5/$nvim_pkg.tar.gz
+            else
+                wget https://github.com/neovim/neovim/releases/download/v0.12.5/$nvim_pkg.tar.gz
+            fi
+            tar xzf $nvim_pkg.tar.gz
+            rm $nvim_pkg.tar.gz
+            success "neovim installed ($nvim_pkg)"
         fi
-        if [ -n "$nvim_install_failed" ]; then
-            error "neovim installation failed"
-        fi
-        if [ $mode == 'neovim' ]; then
-            [ -z "$nvim_install_failed" ] && exit 0
-            exit 1
-        fi
+        [ $mode == 'neovim' ] && exit 0
     fi
     # z.lua
     if [[ $mode == 'all' || $mode == 'basic' || $mode == 'z.lua' ]]; then
@@ -345,16 +342,10 @@ if [ $installplug != 'no' ]; then
     note "Install (neo)vim plugins"
     if [ -f $HOME/.vimrc.opt ]; then
         setup_pack "$HOME/.local/bin/vi.sh"
-        # Neovim launchers need a working Neovim; skip them instead of failing
-        # later with cascading plugin errors when the install above failed.
-        if [ -z "$nvim_install_failed" ]; then
-            # cmp
-            setup_pack "$HOME/.local/bin/ni.sh"
-            # blink
-            setup_pack "$HOME/.local/bin/nv.sh"
-        else
-            info "skipped neovim plugin setup because neovim installation failed"
-        fi
+        # cmp
+        setup_pack "$HOME/.local/bin/ni.sh"
+        # blink
+        setup_pack "$HOME/.local/bin/nv.sh"
     else
         setup_pack "vim"
     fi
