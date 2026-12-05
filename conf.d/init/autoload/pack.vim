@@ -711,9 +711,8 @@ function! pack#end() abort
 endfunction
 
 function! pack#update() abort
-    " Re-read packs from scratch so deletions in ~/.vimrc.opt take effect;
-    " CLI-injected packs survive via the snapshot taken in init.vim.
-    let g:packs = copy(get(g:, 'leovim_cli_packs', []))
+    " Preserve packs registered in this session, then re-read user config.
+    let g:packs = copy(get(g:, 'packs', []))
     let vimrc_opt = expand('~/.vimrc.opt')
     if filereadable(vimrc_opt)
         execute 'source ' . fnameescape(vimrc_opt)

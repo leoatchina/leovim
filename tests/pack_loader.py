@@ -5,7 +5,8 @@ Run from the repository root: python3 tests/pack_loader.py
 VIM/NVIM may select editor executables; Neovim defaults to ~/.local/bin/nvim
 when present. Missing editors fail verification rather than count as passes.
 Each scenario uses a fresh process, temporary plugins/config, no persistence,
-and a 15-second timeout. This does not source conf.d/init.vim or validate R.nvim UI.
+and a 15-second timeout. Entry scenarios copy and source the real conf.d/init.vim
+in an isolated tree; they do not validate R.nvim UI.
 """
 import os
 from pathlib import Path
@@ -83,6 +84,121 @@ endfunction
                              f"{editor}: {evidence}\n{result.stdout}\n{result.stderr}")
             print(f"  {editor}: PASS {self._testMethodName}"
                   f" ({'after' if after_enter else 'before'} VimEnter)", flush=True)
+
+    def write_entry_fixture(self, root):
+        tree = root / "tree"
+        confd = tree / "conf.d"
+        confd.mkdir(parents=True)
+        shutil.copy2(ROOT / "conf.d" / "init.vim", confd / "init.vim")
+        shutil.copytree(ROOT / "conf.d" / "init", confd / "init")
+        main = confd / "main"
+        for directory in (
+                confd / "plug",
+                confd / "pack" / "leo" / "opt",
+                tree / "pack" / "fork" / "opt",
+                tree / "pack" / "clone" / "opt",
+                main / "after",
+                main / "cfg",
+                main / "plugin"):
+            directory.mkdir(parents=True, exist_ok=True)
+        (main / "autoload").mkdir(parents=True)
+        (main / "lua").mkdir(parents=True)
+        shutil.copy2(ROOT / "conf.d" / "main" / "autoload" / "plug.vim",
+                     main / "autoload" / "plug.vim")
+        shutil.copy2(ROOT / "conf.d" / "main" / "lua" / "pack.lua",
+                     main / "lua" / "pack.lua")
+        (main / "main.vim").write_text('" Isolated entry test config.\n')
+        home = root / "home"
+        home.mkdir()
+        return tree, home
+
+    def run_entry_editor(self, editor, scenario, before_source="", vimrc_opt=None):
+        with tempfile.TemporaryDirectory(prefix="pack-entry-") as directory:
+            root = Path(directory)
+            tree, home = self.write_entry_fixture(root)
+            if vimrc_opt is not None:
+                (home / ".vimrc.opt").write_text(vimrc_opt)
+            result_file = root / "result"
+            entry = tree / "conf.d" / "init.vim"
+            script = f"""
+set nomore noswapfile noundofile noloadplugins
+let &runtimepath = $VIMRUNTIME
+let &packpath = ''
+let g:test_root = {quote(root)}
+let g:test_entry = {quote(entry)}
+let g:trace = []
+{before_source}
+function! TestFinish() abort
+    call writefile(empty(v:errors) ? ['PASS'] : v:errors, {quote(result_file)})
+    if !empty(v:errors) | cquit | endif
+    qa!
+endfunction
+function! TestFailure() abort
+    call writefile([v:exception, v:throwpoint] + v:errors, {quote(result_file)})
+    cquit
+endfunction
+try
+    execute 'source ' . fnameescape(g:test_entry)
+{scenario}
+    call TestFinish()
+catch
+    call TestFailure()
+endtry
+"""
+            command = [EDITORS[editor]] + (["--headless", "-u", "NONE"] if editor == "nvim"
+                                          else ["-Nu", "NONE", "-es"])
+            command += ["-i", "NONE", "-n", "-S", "/dev/stdin"]
+            env = os.environ.copy()
+            for name in list(env):
+                if name.startswith("LEOVIM"):
+                    env.pop(name)
+            env.update({
+                "HOME": str(home),
+                "XDG_CONFIG_HOME": str(root / "xdg-config"),
+                "XDG_DATA_HOME": str(root / "xdg-data"),
+                "XDG_STATE_HOME": str(root / "xdg-state"),
+                "XDG_CACHE_HOME": str(root / "xdg-cache"),
+            })
+            result = subprocess.run(command, input=script, text=True, capture_output=True,
+                                    timeout=15, cwd=ROOT, env=env)
+            evidence = result_file.read_text() if result_file.exists() else "NO RESULT"
+            self.assertEqual((result.returncode, evidence), (0, "PASS\n"),
+                             f"{editor}: {evidence}\n{result.stdout}\n{result.stderr}")
+            print(f"  {editor}: PASS {self._testMethodName} (entry)", flush=True)
+
+    def test_entry_initializes_packs_without_cli_preset(self):
+        for editor in EDITORS:
+            with self.subTest(editor=editor):
+                self.run_entry_editor(editor, """
+call assert_equal(['user-one'], g:packs)
+""", vimrc_opt="call pack#add('user-one')\n")
+
+    def test_entry_pack_update_preserves_registered_packs(self):
+        for editor in EDITORS:
+            with self.subTest(editor=editor):
+                self.run_entry_editor(editor, """
+call assert_equal(['cli-one', 'cli-two', 'user-one'], g:packs)
+call pack#add('temporary')
+execute 'source ' . fnameescape(g:test_entry)
+call assert_equal(['cli-one', 'cli-two', 'user-one', 'temporary'], g:packs)
+call writefile(["call pack#add('user-two')"], expand('~/.vimrc.opt'))
+command! PlugUpdate call add(g:trace, 'update')
+PackUpdate
+call assert_equal(['cli-one', 'cli-two', 'user-one', 'temporary', 'user-two'], g:packs)
+call assert_equal(['update'], g:trace)
+call writefile(["call pack#add('user-two')", "call pack#add('user-three')"], expand('~/.vimrc.opt'))
+PackUpdate
+call assert_equal(['cli-one', 'cli-two', 'user-one', 'temporary', 'user-two', 'user-three'], g:packs)
+call assert_equal(['update', 'update'], g:trace)
+call delete(expand('~/.vimrc.opt'))
+PackUpdate
+call assert_equal(['cli-one', 'cli-two', 'user-one', 'temporary', 'user-two', 'user-three'], g:packs)
+call assert_equal(['update', 'update', 'update'], g:trace)
+PackUpdate
+call assert_equal(['cli-one', 'cli-two', 'user-one', 'temporary', 'user-two', 'user-three'], g:packs)
+call assert_equal(['update', 'update', 'update', 'update'], g:trace)
+""", before_source="let g:packs = ['cli-one', 'cli-two']",
+                    vimrc_opt="call pack#add('user-one')\n")
 
     def test_dependency_forms_and_registration_copy(self):
         for editor in EDITORS:

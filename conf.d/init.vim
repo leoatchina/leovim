@@ -62,6 +62,9 @@ if empty($LEOVIM_DIR)
     execute 'set rtp^=' . escape($LEOVIM_PACK_DIR, ' ,\')
     execute 'set rtp^=' . escape($LEOVIM_INIT_DIR, ' ,\')
 endif
+if !exists('g:packs')
+    let g:packs = []
+endif
 " --------------------------
 " gui_running && OS
 " --------------------------
