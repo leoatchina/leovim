@@ -135,7 +135,7 @@ function! s:vimspector_or_floaterm(type)
     elseif a:type ==# 'Console'
         FloatermToggle
     elseif a:type ==# 'terminal'
-        TermNewOrFzfList
+        FloatermNewOrList
     elseif a:type ==# 'eval'
         call diagnostic#show(1)
     endif

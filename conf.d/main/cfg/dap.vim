@@ -110,7 +110,7 @@ function! s:dap_or_floaterm(type)
     elseif index(['console', 'repl'], a:type) >= 0
         FloatermToggle
     elseif a:type == "element"
-        TermNewOrFzfList
+        FloatermNewOrList
     else
         call preview#errmsg('Please start dap session.') | sleep 2
     endif

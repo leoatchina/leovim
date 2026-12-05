@@ -750,7 +750,7 @@ call assert_equal(' --wintype=vsplit --width=0.382', g:floaterm#parameters.right
 call assert_equal(2, exists(':FloatermOpenPos'))
 call assert_true(exists('*floaterm#select_pos'))
 call assert_notequal('', maparg('<M-->', 'n'))
-call assert_equal(2, exists(':TermNewOrFzfList'))
+call assert_equal(2, exists(':FloatermNewOrList'))
 """.replace('REAL_CFG', quote(real_cfg)).replace('FORK', quote(fork_opt)))
 
     def test_quickui_cfg_group_params(self):
