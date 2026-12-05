@@ -46,7 +46,7 @@ if empty($LEOVIM_DIR)
     " cfg for special plugins
     let $LEOVIM_CFG_DIR = $LEOVIM_MAIN_DIR . '/cfg'
     " opt dirs
-    let $LEOVIM_OPT_DIR = $LEOVIM_CONF_DIR . '/pack/leo/opt'
+    let $LEOVIM_LEO_OPT_DIR = $LEOVIM_CONF_DIR . '/pack/leo/opt'
     let $LEOVIM_FORK_OPT_DIR = $LEOVIM_PACK_DIR . '/fork/opt'
     let $LEOVIM_CLONE_OPT_DIR = $LEOVIM_PACK_DIR . '/clone/opt'
     " --------------------------

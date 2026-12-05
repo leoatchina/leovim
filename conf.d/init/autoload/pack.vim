@@ -630,7 +630,7 @@ function! pack#begin(plugin_home) abort
     let s:vim_loading = {}
 
     let s:installed_cache = {}
-    for opt_dir in [$LEOVIM_OPT_DIR, $LEOVIM_FORK_OPT_DIR, $LEOVIM_CLONE_OPT_DIR]
+    for opt_dir in [$LEOVIM_LEO_OPT_DIR, $LEOVIM_FORK_OPT_DIR, $LEOVIM_CLONE_OPT_DIR]
         for plug_dir in globpath(opt_dir, '*', 0, 1)
             if isdirectory(plug_dir)
                 let abs_dir = substitute(fnamemodify(plug_dir, ':p'), '[\\/]$', '', '')
