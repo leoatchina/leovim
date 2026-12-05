@@ -615,16 +615,16 @@ function! s:get_cursor_pos(text, col) abort
 endfunction
 
 function! utils#open_link(text, col) abort
-    if exists('*textobj#uri#open_uri')
+    if pack#installed('vim-textobj-uri')
         let l:url = textobj#uri#open_uri()
         redraw!
-        if exists('l:url') && len(l:url)
+        if len(l:url)
             echom 'Opening "' . l:url . '"'
             return
         endif
     elseif has('nvim')
-        " fall back to the builtin OS handler for the URL/file under cursor
-        if expand('<cfile>') !=# ''
+        " fall back to the builtin OS handler for URIs under cursor
+        if expand('<cfile>') =~? '^\a[[:alnum:]+.-]*://'
             lua vim.ui.open(vim.fn.expand('<cfile>'))
             return
         endif

@@ -12,12 +12,12 @@ endif
 " load contract
 " --------------------------
 " This file is the only supported entrypoint. It must initialize directory
-" variables, runtimepath, g:packs, g:plugs, PackAdd, and the user config hooks
-" before plugin modules are loaded.
+" variables, runtimepath, g:packs, g:plugs, and PackAdd before plugin modules
+" are loaded.
 "
 " Load order:
-"   1. source ~/.vimrc.opt so users fill g:packs through pack#add()
-"   2. pack#begin() scans local plugins, starts vim-plug, and sources user packs
+"   1. pack#begin() scans local opt plugins and starts vim-plug
+"   2. source ~/.vimrc.opt so users fill g:packs (or declare PackAdd)
 "   3. source vscode.vim or main.vim (main.vim ends with completion fallback)
 "   4. pack#end()
 "
@@ -28,7 +28,7 @@ endif
 " set dirs
 " --------------------------
 set nocompatible
-if empty($LEOVIM_DIR)
+if get(g:, 'leovim_loaded', 0) == 0
     if has('nvim')
         " bytecode-cache lua modules before the first require()
         lua vim.loader.enable()
@@ -143,7 +143,7 @@ if !utils#is_vscode()
     let g:netrw_home = expand('~/.vim')
     " honor `-i NONE` and custom `-i` shada files passed on the command line
     if has('nvim') && empty(&shadafile)
-        execute 'set shadafile=' . fnameescape(expand('~/.vim/shada.main'))
+        let &shadafile = expand('~/.vim/shada.main')
     endif
 endif
 " --------------------------------------------------------
@@ -188,8 +188,8 @@ xnoremap << <gv
 " --------------------------
 nnoremap <silent>gj j
 nnoremap <silent>gk k
-nnoremap <expr>k (v:count > 1 ? "m'" . v:count : '') . 'gk'
-nnoremap <expr>j (v:count > 1 ? "m'" . v:count : '') . 'gj'
+nnoremap <expr>k v:count == 0 ? 'gk' : (v:count > 1 ? "m'" . v:count : '') . 'k'
+nnoremap <expr>j v:count == 0 ? 'gj' : (v:count > 1 ? "m'" . v:count : '') . 'j'
 " --------------------------
 " search and jump list
 " --------------------------
