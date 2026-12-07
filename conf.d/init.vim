@@ -200,7 +200,7 @@ function! s:cr_passthrough() abort
     return index(['quickfix', 'prompt'], &buftype) >= 0 || !empty(getcmdwintype())
 endfunction
 nnoremap <expr><Cr> <SID>cr_passthrough() ? "\<Cr>" : "\<C-i>"
-nnoremap gb 2g;I
+nnoremap gb g;I
 " --------------------------
 " case conversion and screen positioning
 " --------------------------
