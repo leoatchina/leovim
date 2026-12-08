@@ -1,0 +1,734 @@
+*vim9debug.txt*   Debug front-end for Vim 9.1, written in Vim9 script
+*vim9debug*
+
+                             VIM9DEBUG
+
+A debugging front-end for Vim.  This plugin rebuilds the vimspector user
+interface (debug tab, variables, watches, stack trace, code view with WinBar
+and signs, output panes, eval popup, breakpoint window) in pure Vim9 script on
+top of Vim 9.1's own facilities: |job_start()|, |ch_open()| in "raw" mode,
+|json_encode()|, |json_decode()|, popups, WinBar and signs.
+
+It requires no |+python| or |+python3| feature and no helper process.
+
+==============================================================================
+CONTENTS                                                  *vim9debug-contents*
+
+  1. Introduction ......................... |vim9debug-intro|
+  2. Requirements ......................... |vim9debug-requirements|
+  3. Installation ......................... |vim9debug-install|
+  4. Quick start .......................... |vim9debug-quickstart|
+  5. Commands ............................. |vim9debug-commands|
+  6. The workspace ........................ |vim9debug-ui|
+  7. Debug adapters (gadgets) ............. |vim9debug-gadgets|
+  8. Installing adapters .................. |vim9debug-installer|
+  9. Configuration files .................. |vim9debug-config|
+ 10. Templates and ${...} ................. |vim9debug-templates|
+ 11. Variables, watches and evaluation .... |vim9debug-variables|
+ 12. Breakpoints .......................... |vim9debug-breakpoints|
+ 13. Output ............................... |vim9debug-output|
+ 14. Session files ........................ |vim9debug-session-file|
+ 15. Options .............................. |vim9debug-options|
+ 16. Autocommands and events .............. |vim9debug-events|
+ 17. API .................................. |vim9debug-api|
+ 18. Non-goals ............................ |vim9debug-non-goals|
+ 19. Tests ................................ |vim9debug-tests|
+
+==============================================================================
+1. INTRODUCTION                                           *vim9debug-intro*
+
+The three feature areas are:
+
+  1. Adapter installation
+     Asynchronous installers for thirteen vimspector-aligned debug adapters
+     plus an extension registry (g:vim9debug_custom_gadgets) for every
+     other adapter.
+
+  2. Variable hooks
+     A DAP client for stdio and TCP transports.  On a "stopped" event it runs
+     stopped -> threads -> stackTrace -> scopes -> variables and renders the
+     result in the Variables, Watches, StackTrace, Code and Output areas.
+     Expand/collapse, watches, evaluate, setVariable and readMemory are
+     supported.
+
+  3. Templates and parameters
+     .vim9debug.json and .vimspector.json loading, built-in launch templates
+     and the ${...} expansion syntax.
+
+All public functions use the "vim9debug#" prefix.  All commands use the
+"Vim9Debug" prefix except the approved diagnostic command |:VimDebugInfo|.
+
+==============================================================================
+2. REQUIREMENTS                                     *vim9debug-requirements*
+
+  - Vim 9.1 or newer.  `plugin/vim9debug.vim` refuses to load on an older Vim
+    and prints a clear error.
+  - Features: |+job|, |+channel|, |+timers|, |+popupwin| and |+signs|.  Any
+    normal "huge" build satisfies this.
+  - The adapter being debugged needs its own runtime, for example python3 for
+    debugpy, node for vscode-js-debug, vscode-bash-debug, PHP/browser/Lua
+    adapters, or a Go toolchain for delve.
+  - python3 is required only to run the DAP end-to-end tests, which drive
+    `tests/mock_dap_server.py`.  The plugin itself never uses Python.
+
+Neovim is not supported: it does not run `vim9script`.  See
+|vim9debug-non-goals|.
+
+==============================================================================
+3. INSTALLATION                                       *vim9debug-install*
+
+Native package directory: >
+
+  mkdir -p ~/.vim/pack/debug/start
+  ln -s ~/projects/vim9debug/vim9debug \
+        ~/.vim/pack/debug/start/vim9debug
+<
+Or from your vimrc: >
+
+  set runtimepath+=~/projects/vim9debug/vim9debug
+<
+Verify the load: >
+
+  :VimDebugInfo
+<
+
+Then generate the help tags and read |vim9debug|: >
+
+  :helptags ~/.vim/pack/debug/start/vim9debug/doc
+  :help vim9debug
+<
+==============================================================================
+4. QUICK START                                     *vim9debug-quickstart*
+
+Open the workspace (optionally forcing a layout): >
+
+  :Vim9DebugStart
+  :Vim9DebugStart horizontal
+  :Vim9DebugStart vertical
+<
+Load the configuration file found upwards from the current file, resolve it
+and launch the adapter: >
+
+  :call vim9debug#config#Start()
+<
+Start a session from a dictionary instead: >
+
+  :call vim9debug#dap#Start({
+        \ 'adapter': 'debugpy',
+        \ 'transport': 'stdio',
+        \ 'command': ['python3', '-m', 'debugpy.adapter'],
+        \ 'launch': {'program': expand('%:p')}})
+<
+Install an adapter (asynchronous): >
+
+  :call vim9debug#installer#CommandInstall('debugpy')
+  :Vim9DebugInstall debugpy
+  :Vim9DebugUpdate debugpy
+<
+The :Vim9DebugInstall and :Vim9DebugUpdate commands are registered statically
+by `plugin/vim9debug.vim`; invoking them autoloads the installer module.
+
+==============================================================================
+5. COMMANDS                                           *vim9debug-commands*
+
+Workspace ~
+  :Vim9DebugStart [mode]                            *:Vim9DebugStart*
+      Open (or focus) the debug workspace in its own tab page.  mode is
+      "auto", "horizontal" or "vertical"; with no argument the configured
+      g:vim9debug_ui_mode is used.  "auto" resolves through
+      |vim9debug-ui-layout|.
+
+  :Vim9DebugReset                                   *:Vim9DebugReset*
+      Tear the workspace down: close the tab, popups, WinBar menus and signs,
+      wipe the debug buffers and restore 'balloonexpr'.
+
+  :VimDebugInfo                                       *:VimDebugInfo*
+      Print a state dictionary (version, active, mode, windows, sign counts,
+      breakpoints, output category) and return it.
+
+Windows ~
+  :Vim9DebugBreakpoints                             *:Vim9DebugBreakpoints*
+      Show the breakpoint manager (opens the workspace when needed).
+
+  :Vim9DebugShowOutput [category]                   *:Vim9DebugShowOutput*
+      Focus the output pane and optionally switch to one of the categories
+      listed in |vim9debug-output|.
+
+  :Vim9DebugNextOutput                              *:Vim9DebugNextOutput*
+      Cycle the output category.
+
+  :Vim9DebugToggleLog                               *:Vim9DebugToggleLog*
+      Show the plugin log ("Vim9Debug" category).
+
+  :Vim9DebugEval [expression]                       *:Vim9DebugEval*
+      Evaluate an expression in the current frame and show the result in the
+      eval popup.  Without an argument the popup explains the requirement.
+
+  :Vim9DebugWatch [expression]                      *:Vim9DebugWatch*
+      Add a watch expression; without an argument the cursor word (or the
+      prompt contents) is used.
+
+  :Vim9DebugDeleteWatch                             *:Vim9DebugDeleteWatch*
+      Delete the root watch expression under the cursor.  The prompt line and
+      child values of an expanded watch are rejected.
+
+  :Vim9DebugExpandVariable                          *:Vim9DebugExpandVariable*
+      Expand or collapse the variable under the cursor.
+
+  :Vim9DebugSetVariableValue                    *:Vim9DebugSetVariableValue*
+      Prompt for a new value and send "setVariable" for the variable under the
+      cursor.
+
+  :Vim9DebugReadMemory                              *:Vim9DebugReadMemory*
+      "readMemory" for the variable under the cursor; the hex dump is written
+      to the output pane.
+
+Execution ~
+  :Vim9DebugContinue                                *:Vim9DebugContinue*
+  :Vim9DebugPause                                   *:Vim9DebugPause*
+  :Vim9DebugStop                                    *:Vim9DebugStop*
+  :Vim9DebugRestart                                 *:Vim9DebugRestart*
+  :Vim9DebugStepOver                                *:Vim9DebugStepOver*
+  :Vim9DebugStepInto                                *:Vim9DebugStepInto*
+  :Vim9DebugStepOut                                 *:Vim9DebugStepOut*
+      The usual DAP execution requests.
+
+Session files ~
+  :Vim9DebugWriteSessionFile [file]           *:Vim9DebugWriteSessionFile*
+  :Vim9DebugReadSessionFile [file]             *:Vim9DebugReadSessionFile*
+      Write/restore breakpoints, watches and the active configuration.  The
+      default path is g:vim9debug_session_file_name.
+
+Adapters ~
+  :Vim9DebugInstall {gadget} [archive]              *:Vim9DebugInstall*
+  :Vim9DebugUpdate {gadget}                          *:Vim9DebugUpdate*
+      Install or update one gadget.  See |vim9debug-installer|.  An archive
+      argument installs from a local file instead of downloading.
+
+==============================================================================
+6. THE WORKSPACE                                              *vim9debug-ui*
+
+:Vim9DebugStart creates a dedicated tab page with five main windows:
+
+  variables    Scope and variable tree of the current frame.
+  watches      Watch expressions, with an "Expression: " prompt line.
+  stack_trace  "Threads:" plus one line per frame.
+  code         Program counter of the current frame.
+  output       Console / stderr / Server / Vim9Debug panes.
+
+and two auxiliary windows:
+
+  eval         A popup used by |:Vim9DebugEval|.  Balloon hover uses a
+               separate transient hover popup.
+  breakpoints  A split listing all breakpoints.
+
+------------------------------------------------------------------------------
+LAYOUT                                               *vim9debug-ui-layout*
+
+The layout logic is the one of the original plugin:
+
+  min_width  = sidebar_width + 1 + 2 + 3 + code_minwidth
+               + 1 + terminal_minwidth
+  min_height = code_minheight + 1 + topbar_height + 1
+               + bottombar_height + 1 + 2
+
+With the defaults these are 149 columns and 50 lines.  "auto" selects
+"horizontal" unless the screen is narrower than min_width (then "vertical")
+or shorter than min_height (then "horizontal").  The sidebar (horizontal
+mode) and the top bar (vertical mode) are split into equal thirds.
+
+------------------------------------------------------------------------------
+WINBAR                                               *vim9debug-ui-winbar*
+
+When g:vim9debug_enable_winbar is true each window gets a WinBar menu; the
+menus are rebuilt whenever a debug window is entered:
+
+  variables    Set  Dump
+  watches      Add  Delete  +/-  Set  Dump
+  code         ■ Stop  ▶ Cont  ▷ Pause  ↷ Next  → Step  ← Out  ↺  ✕
+  output       Console  stderr  Server  Vim9Debug
+  breakpoints  Del  On/Off  Edit  +Line  +Func  Clr All  Clr Excp
+               Save  Load
+
+The stack trace window has no WinBar, exactly like the original.
+
+------------------------------------------------------------------------------
+SIGNS                                               *vim9debug-ui-signs*
+
+Two sign groups are defined: "Vim9DebugCode" (program counter) and
+"Vim9DebugBP" (breakpoints and threads/frames).
+
+  vim9debugPC             current instruction (▶)
+  vim9debugPCBP           a breakpoint at the current instruction
+  vim9debugNonActivePC    program counter of an inactive thread
+  vim9debugBP             enabled breakpoint
+  vim9debugBPCond         conditional breakpoint
+  vim9debugBPLog          log point
+  vim9debugBPDisabled     disabled breakpoint
+  vim9debugCurrentThread  current thread
+  vim9debugCurrentFrame   current frame
+
+Priorities come from g:vim9debug_sign_priority.
+
+==============================================================================
+7. DEBUG ADAPTERS (GADGETS)                              *vim9debug-gadgets*
+
+A gadget describes one adapter family: how to install it, which command
+starts it, which transport it speaks and which templates belong to it.
+
+Thirteen families are built in, aligned with the local vimspector reference.
+The first five preserve their existing order and adapter IDs; the remaining
+eight are appended.  Linux x86_64 is the verified target in this delivery;
+other platform definitions are retained but are not claimed as verified.
+
+------------------------------------------------------------------------------
+BUILT-IN GADGETS                                   *vim9debug-gadget-list*
+
+  gadget                        adapter              languages
+  ----------------------------  -------------------  ----------------------
+  debugpy                       debugpy              python
+  vscode-cpptools               cppdbg               c, cpp, rust
+  CodeLLDB                      lldb                 rust, cpp
+  delve                         go                   go
+  vscode-js-debug               vscode-js-debug      javascript, typescript
+  vscode-java-debug             vscode-java          java
+  tclpro                        tclpro               tcl
+  netcoredbg                    netcoredbg           csharp, fsharp, vbnet
+  vscode-bash-debug             vscode-bash          bash
+  vscode-php-debug              vscode-php-debug     php
+  vscode-firefox-debug          firefox              firefox/web
+  debugger-for-chrome           chrome               chrome/web
+  local-lua-debugger-vscode     lua-local            lua
+
+Install kinds: debugpy uses pip; delve uses go; tclpro and
+local-lua-debugger-vscode use pinned git plus build stages; the other gadgets
+use version-pinned archives.  Archives are checked against their recorded
+SHA-256 digest before extraction.
+
+Templates: python, c, cpp, rust, go, javascript, typescript, java, tcl,
+csharp, fsharp, vbnet, bash, php, firefox, chrome and lua.
+
+Compatibility: the legacy `vscode-js-debug` bash variant still exposes
+adapter ID `bash` and the old `node_modules/bash-debug-adapter` command path.
+The vimspector adapter ID `js-debug` is accepted as an alias for
+`vscode-js-debug` without changing the established initialize adapter ID.
+The reference adapter IDs `vscode-cpptools`, `CodeLLDB` and `delve` are also
+accepted as aliases, while the built-in templates keep the established
+`cppdbg`, `lldb` and `go` IDs.  New bash templates use the independent
+`vscode-bash-debug` gadget with adapter ID `vscode-bash`.
+
+Registry version pins, URLs, checksums and adapter IDs are derived from the
+Apache-2.0 vimspector reference; attribution and upstream project notices are
+in the repository file `THIRD_PARTY_NOTICES.md`.
+
+Inspect the registry without starting a session: >
+
+  :echo vim9debug#gadgets#Names()
+  :echo vim9debug#gadgets#Get('debugpy')
+  :echo vim9debug#gadgets#RequiredKeys()
+  :echo vim9debug#gadgets#InstallKinds()
+<
+------------------------------------------------------------------------------
+CUSTOM GADGETS                                  *vim9debug-gadget-custom*
+
+Register additional gadgets, or override a built-in one, with
+g:vim9debug_custom_gadgets.  Both a List and a Dictionary form are
+accepted. >
+
+  let g:vim9debug_custom_gadgets = [
+        \ {
+        \   'name': 'php',
+        \   'adapter': 'php',
+        \   'languages': ['php'],
+        \   'transport': 'stdio',
+        \   'command': ['${gadgetRoot}/bin/php-dap'],
+        \   'install': {'kind': 'manual'},
+        \   'templates': [],
+        \ },
+        \ ]
+<
+Required keys: "name", "adapter" and "command" ("command" may be a string).
+A custom gadget with a built-in name overrides it in place; a new name is
+appended.  Invalid entries are skipped and reported by
+`vim9debug#gadgets#Errors()`.
+
+Path variables ${gadgetRoot}, ${gadget_root} and ${gadgetDir} are expanded
+inside "command" and "check".  When `bin/<binary>` exists inside the gadget
+directory it wins over a PATH lookup.  See `vim9debug#gadgets#Command()`.
+
+==============================================================================
+8. INSTALLING ADAPTERS                                 *vim9debug-installer*
+
+Everything runs asynchronously through |job_start()|.  `Install()` starts a
+job chain and returns immediately; progress and results are read from
+`vim9debug#installer#Status()`, `Jobs()` and `Wait()`.
+
+Install kinds (~/.vim9debug/gadgets/<name>):
+
+  pip      python3 -m pip install --target <dir> <package>
+  go       env GOBIN=<dir>/bin go install <package>
+  npm      npm install --prefix <dir> <package>
+  git      clone/update <url> in a staging directory, then checkout the
+           optional fixed ref and run later build stages
+  archive  extract a local archive (offline) or download <url> first;
+           built-in archives verify a fixed SHA-256 digest before extraction
+  manual   nothing to install; the command must already exist
+
+Before the first job starts, `vim9debug#installer#Check()` and
+`MissingTools()` inspect every stage's `command[0]` with |executable()|.  A
+missing tool is a synchronous `missing dependencies: ...` error, matching the
+installer precheck phase of mason.nvim.
+
+A successful install writes `<dir>/.installed` (JSON metadata).  Multi-stage
+installations build in `<dir>.install/payload` and publish only after the
+entrypoint check succeeds, so a failed update leaves an existing installation
+intact.  Nothing is written outside g:vim9debug_gadget_root.
+
+The offline acceptance test builds a tar.gz locally and installs it with
+`vim9debug#installer#InstallArchive()`, so no network access is needed to
+exercise the asynchronous job path.
+
+==============================================================================
+9. CONFIGURATION FILES                                  *vim9debug-config*
+
+Two formats with the same shape are understood; .vimspector.json is a
+compatible superset. >
+
+  {
+    "version": 1,
+    "default": "Python: Launch current file",
+    "adapters": {
+      "debugpy": {
+        "command": ["python3", "-m", "debugpy.adapter"],
+        "transport": "stdio"
+      }
+    },
+    "parameters": { "args": [] },
+    "configurations": {
+      "Python: Launch current file": {
+        "adapter": "debugpy",
+        "request": "launch",
+        "configuration": {
+          "program": "${file}",
+          "args": ["*${args}"]
+        },
+        "parameters": { "args": [] }
+      }
+    }
+  }
+<
+Lookup walks upwards from the current file and stops at the first hit:
+".vim9debug.json", then ".vimspector.json".
+
+"adapters" entries take precedence over the gadget registry, so an already
+installed adapter can be used without touching the built-in gadgets.
+"request" is "launch" or "attach".
+
+`vim9debug#config#Resolve()` merges the document parameters, the per
+configuration parameters and the `overrides` argument, expands every ${...}
+and returns exactly what `vim9debug#session#Start()` expects.  Unresolved
+variables are reported in "unresolved" and by
+`vim9debug#templates#LastUnresolved()`.
+
+Useful entry points:
+
+  vim9debug#config#Find()            first configuration file upwards
+  vim9debug#config#Load([path])      parse and normalise a file
+  vim9debug#config#Names(cfg)        configuration names
+  vim9debug#config#Resolve(...)      resolved session dictionary
+  vim9debug#config#Start(...)        Resolve() + session#Start()
+  vim9debug#config#Validate(src)     list of problems
+  vim9debug#config#Generate(id)      write ./.vim9debug.json
+  vim9debug#config#GenerateVimspector(id)
+  vim9debug#config#GenerateAll(dir)  write every built-in template
+  vim9debug#config#Encode(value)     2-space JSON encoder
+
+==============================================================================
+10. TEMPLATES AND ${...}                             *vim9debug-templates*
+
+Built-in templates: python, c, cpp, rust, go, javascript, typescript, bash,
+java, tcl, csharp, fsharp, vbnet, php, firefox, chrome and lua.
+`vim9debug#templates#List()` and `Catalog()` enumerate them.
+
+Expansion syntax: >
+
+  ${name}            context key, env:VAR, or a computed variable
+  ${name:default}    value, or default when unknown; the default may
+                     itself contain ${...}
+  $$                 one literal dollar sign
+  *${name}           list splice: when name is a List its elements are
+                     inserted into the surrounding list; scalar values are
+                     split with POSIX shell-like quoting rules (the same
+                     surface as shlex.split()), so '-x "y z"' becomes the
+                     two arguments '-x' and 'y z'
+<
+Computed variables: workspaceRoot, workspaceFolder, cwd, file, absoluteFile,
+relativeFile, fileDirname, fileBasename, fileBasenameNoExtension,
+fileExtname, userHome, home, gadgetRoot, pathSeparator, configFile,
+configDir, hostname, timestamp.
+
+`vim9debug#dap#Start()` can start a stdio process or a managed TCP process.
+A TCP command with a List value starts the process locally, substitutes
+${port} when no port is supplied, retries connect for a bounded period and
+kills the process if the connection never comes up.  The reverse request used
+by the minimal integrated-terminal flow (`runInTerminal`) is answered;
+`startDebugging` and unknown reverse requests are rejected deterministically.
+
+Unknown variables are left verbatim and reported.  `ExpandStrict()` turns
+them into an error instead; `SplitArgs()` exposes the argument splitter used
+for scalar splices.  `ExpandString()`, `Expand()`, `Merge()` and `Build()`
+complete the surface.
+
+==============================================================================
+11. VARIABLES, WATCHES AND EVALUATION                 *vim9debug-variables*
+
+Scopes are expanded by default.  A variable line shows name, type and value;
+the "+"/"-" marker toggles children, which are cached per
+`variablesReference`.
+
+Keys in the Variables window (defaults, see g:vim9debug_mappings):
+
+  <CR>, <2-LeftMouse>     expand or collapse
+  <Del>                   delete watch / remove node
+  <C-CR>, <leader><CR>    setVariable prompt
+  <leader>m               readMemory
+
+Watch expressions are rendered as "expr = value (type)"; errors are shown in
+place and the "Expression: " prompt line is preserved.  A result with a
+variablesReference can be expanded as a tree.  Deleting a root watch removes
+its expression, cached result and expansion state; late or superseded
+evaluate responses are discarded instead of recreating the row.
+
+Balloon hover (g:vim9debug_enable_auto_hover) is asynchronous because
+'balloonexpr' is synchronous.  A cached value may be returned immediately;
+otherwise a zero-delay timer sends "evaluate" with context "hover" and the
+current frameId.  The result is shown in an independent hover popup
+(popup_beval, falling back to popup_atcursor), never in the interactive eval
+popup.  Only the newest request may open it, and responses are invalidated by
+stepping, continuing, stopping, restarting, closing the UI or editing the
+source line.  The previous 'balloonexpr' and 'ballooneval[term]' values are
+restored when the workspace is torn down.
+
+==============================================================================
+12. BREAKPOINTS                                   *vim9debug-breakpoints*
+
+Breakpoints are stored per file and per line, may be conditional or log
+points, may be disabled, and may also be function breakpoints.  They are sent
+with "setBreakpoints", "setFunctionBreakpoints" and
+"setExceptionBreakpoints"; adapter responses mark unverified breakpoints with
+"[unverified]".
+
+Keys in the breakpoint window:
+
+  t, <F9>     toggle the breakpoint on the selected line
+  T           toggle all
+  dd, <Del>   delete
+  cc, C       edit condition
+  i, a, o     add a line breakpoint
+  I, A, O     add a function breakpoint
+  <CR>, <2-LeftMouse>   jump to the breakpoint
+
+The WinBar offers the same operations plus "Clr All", "Clr Excp", "Save" and
+"Load".  Save/Load use |vim9debug-session-file|.
+
+==============================================================================
+13. OUTPUT                                              *vim9debug-output*
+
+Four categories: "Console" (console and stdout), "stderr" (adapter stderr and
+adapter errors), "Server" (telemetry) and "Vim9Debug" (plugin log).
+
+A category with unread data is marked with "*" in the WinBar.  "Server" is
+written to by the plugin itself; use |:Vim9DebugToggleLog| to inspect it when
+a request or the transport misbehaves.
+
+==============================================================================
+14. SESSION FILES                                *vim9debug-session-file*
+
+|:Vim9DebugWriteSessionFile| writes a JSON document with the version, the
+adapter name, all breakpoints, the watch expressions and the active
+configuration.  |:Vim9DebugReadSessionFile| restores it.  The default path is
+g:vim9debug_session_file_name (".vim9debug.session"), relative to the
+current directory unless an absolute path is given.
+
+==============================================================================
+15. OPTIONS                                             *vim9debug-options*
+
+Every option is read from `g:vim9debug_{name}` and falls back to the default
+below.  Unset or invalid values never raise; the default is used.
+
+  g:vim9debug_ui_mode                 "auto" | "horizontal" | "vertical"
+  g:vim9debug_sidebar_width           50
+  g:vim9debug_topbar_height           15
+  g:vim9debug_bottombar_height        10
+  g:vim9debug_code_minwidth           82
+  g:vim9debug_code_minheight          20
+  g:vim9debug_terminal_minwidth       10
+  g:vim9debug_terminal_maxwidth       80
+  g:vim9debug_terminal_minheight      5
+  g:vim9debug_terminal_maxheight      15
+  g:vim9debug_disassembly_height      20
+  g:vim9debug_variables_display_mode  "compact"
+  g:vim9debug_enable_winbar           1
+  g:vim9debug_enable_auto_hover       1
+  g:vim9debug_session_file_name       ".vim9debug.session"
+  g:vim9debug_toggle_disables_breakpoint  0
+  g:vim9debug_sign_priority           dictionary, see below
+  g:vim9debug_mappings                dictionary, see below
+
+Additional variables:
+
+  g:vim9debug_gadget_root             "~/.vim9debug/gadgets"
+  g:vim9debug_custom_gadgets          [] (extension registry)
+
+Default sign priorities: PC, PCBP, CurrentThread and CurrentFrame are 200;
+NonActivePC, BP, BPCond, BPLog, BPDisabled are 9.
+
+Default mappings (lists of keys per action):
+
+  variables:   expand_collapse  <CR> <2-LeftMouse>
+               delete           <Del>
+               set_value        <C-CR> <leader><CR>
+               read_memory      <leader>m
+  stack_trace: expand_or_jump   <CR> <2-LeftMouse>
+               focus_thread     <leader><CR>
+  breakpoints: toggle           t <F9>
+               toggle_all       T
+               delete           dd <Del>
+               edit             cc C
+               add_line         i a o <Insert>
+               add_func         I A O <leader><Insert>
+               jump_to          <2-LeftMouse> <Enter>
+
+`vim9debug#settings#Get()`, `#Set()`, `#Reset()` and `#Defaults()` expose the
+same table programmatically.
+
+==============================================================================
+16. AUTOCOMMANDS AND EVENTS                              *vim9debug-events*
+
+The lifecycle mirrors the original plugin, so existing configuration keeps
+working:
+
+  User Vim9DebugUICreated       after the workspace was created
+  User Vim9DebugUIDestroyed     after the workspace was torn down
+  User Vim9DebugJumpedToFrame   after the code view jumped to a frame
+  User Vim9DebugDebugEnded      when the debug session ended
+
+A `TabClosed` autocommand (group "Vim9Debug") tears the workspace down when
+its tab page is closed.
+
+==============================================================================
+17. API                                                     *vim9debug-api*
+
+Public functions, all with the "vim9debug#" prefix:
+
+Workspace:
+  vim9debug#Start([mode])              open/focus the workspace
+  vim9debug#Reset()                    tear everything down
+  vim9debug#IsActive()                 workspace open?
+  vim9debug#Version()                  version string
+  vim9debug#DebugInfo()                state dictionary
+  vim9debug#Focus(name)                focus a window by name
+  vim9debug#Dispatch(name, [args])     call a later-stage module function
+
+Debugging:
+  vim9debug#Continue/Pause/StepOver/StepInto/StepOut/Restart/Stop()
+  vim9debug#Eval([expr])               evaluate, return the popup id
+  vim9debug#AddWatch([expr])
+  vim9debug#DeleteWatch()
+  vim9debug#ExpandVariable()
+  vim9debug#SetVariableValue()
+  vim9debug#ReadMemory()
+  vim9debug#Breakpoints()
+  vim9debug#ShowOutput([category])     vim9debug#NextOutput()
+  vim9debug#ToggleLog()
+  vim9debug#WriteSessionFile([file])   vim9debug#ReadSessionFile([file])
+
+DAP layer (`autoload/vim9debug/dap.vim`, `session.vim`):
+  vim9debug#dap#Start(config)          start a session
+  vim9debug#dap#Stop()                 stop it
+  vim9debug#dap#IsActive()
+  vim9debug#dap#Encode(msg)/Decode(buf)  Content-Length framing helpers
+  vim9debug#dap#Errors()               protocol errors
+  vim9debug#dap#StopTerminalProcesses()  stop runInTerminal debuggee jobs
+  vim9debug#session#Info()/Phase()/Hooks()/Pending()
+  vim9debug#session#Evaluate(expr)
+  vim9debug#session#SetVariable(scope_ref, name, value)
+  vim9debug#session#ReadMemory(address, count)
+  vim9debug#session#WriteSessionFile()/ReadSessionFile()
+
+Gadgets and installer:
+  vim9debug#gadgets#Names()/All()/Get(name)/Has(name)/ByAdapter(adapter)
+  vim9debug#gadgets#BuiltinNames()/RequiredKeys()/InstallKinds()
+  vim9debug#gadgets#Command(name)/Dir(name)/GadgetRoot()/Errors()
+  vim9debug#installer#Install(name[, opts])/InstallArchive(name, file)
+  vim9debug#installer#Update(name)/UpdateAll()
+  vim9debug#installer#Plan(name)/Check(name)/MissingTools(plan)
+  vim9debug#installer#Status(name)/Jobs()/Wait([timeout_ms])
+  vim9debug#installer#Installed(name)/Complete()
+  vim9debug#installer#CommandInstall(args)/CommandUpdate(args)
+
+Configuration and templates:
+  vim9debug#config#Find()/Load()/Parse()/Names()/Default()/Get()
+  vim9debug#config#Resolve()/Start()/Validate()/Write()/Encode()
+  vim9debug#config#Generate(id)/GenerateVimspector(id)/GenerateAll(dir)
+  vim9debug#templates#Expand()/ExpandString()/ExpandStrict()/Merge()
+  vim9debug#templates#Build(id)/For(gadget)/Catalog()/List()
+  vim9debug#templates#LastUnresolved()/Computed()/SplitArgs(text)
+
+UI and settings:
+  vim9debug#ui#Start([mode])/Close()/IsActive()/Mode()/AutoMode()
+  vim9debug#ui#Windows()/Window(name)/Focus(name)/MinWidth()/MinHeight()
+  vim9debug#ui#EvalPopup(lines)/CloseEvalPopup()
+  vim9debug#settings#Get(name)/Set(name, value)/Reset()/Defaults()
+
+==============================================================================
+18. NON-GOALS                                        *vim9debug-non-goals*
+
+These are explicit non-goals of this delivery:
+
+  - Neovim support.  Neovim does not run `vim9script`;
+    `plugin/vim9debug.vim` refuses to load there on purpose.
+  - Universal platform and runtime acceptance.  Thirteen gadget families are
+    built in, but non-Linux platforms, external JDT LS/Xdebug/browser setups
+    and complete reverse-request subsession semantics are not claimed as
+    accepted in this delivery.
+  - A Python bridge.  There is no |+python3| dependency, no embedded Python
+    process and no compatibility shim for the original plugin's Python code.
+  - Installing language runtimes.  The installers fetch adapters, never the
+    compilers or interpreters those adapters need.
+  - Windows acceptance.  Platform assumptions are avoided (path separator,
+    |shellescape()|), but acceptance runs on Linux only.
+
+==============================================================================
+19. TESTS                                                *vim9debug-tests*
+
+Each suite runs standalone, for example: >
+
+  VIMDIR=~/projects/vim9debug/vim9debug
+  vim --clean -Nu NONE -Es \
+    -c "set rtp+=$VIMDIR" \
+    -c 'runtime plugin/vim9debug.vim' \
+    -S "$VIMDIR/tests/test_ui_layout.vim" -c 'qall!'
+<
+Full regression, the acceptance entry point: >
+
+  vim --clean -Nu NONE -Es \
+    -c "set rtp+=$VIMDIR" \
+    -c 'runtime plugin/vim9debug.vim' \
+    -S "$VIMDIR/tests/run_all.vim" -c 'qall!'
+<
+`tests/run_all.vim` runs every suite in an isolated Vim process, then audits
+`plugin/` and `autoload/` for any |+python|/|+python3| usage (has('python'),
+py3file, python3 <<, pyxeval, py3eval) and this help file/README for the
+documented gadget set, the Vim 9.1 requirement and the non-goals.  It writes
+`/tmp/vim9debug-run_all.log` and exits non-zero on any failure.
+
+Suites: tests/test_ui_layout.vim, tests/test_dap_and_hooks.vim (mock adapter,
+needs python3), tests/test_config_templates.vim,
+tests/test_installer_registry.vim.
+
+Set `$VIM9DEBUG_TEST_ONLY` to a comma separated list of file name substrings
+(for example "ui,dap") to narrow the run.
+
+==============================================================================
+vim:tw=78:ts=8:noet:ft=help:norl:
