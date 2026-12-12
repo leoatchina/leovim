@@ -20,8 +20,6 @@ endfor
 " map enhance
 " ------------------------------------
 nnoremap <M-A> ggVG
-nnoremap gQ gw
-xnoremap gQ gw
 " z remap
 nnoremap zs <Nop>
 nnoremap zS <Nop>
