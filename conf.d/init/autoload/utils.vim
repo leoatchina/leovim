@@ -415,7 +415,7 @@ let s:autoclose_ft_buf = [
             \ 'fern', 'nvimtree', 'aerial',
             \ 'qf', 'loclist', 'rg', 'outline', 'nofile',
             \ 'leaderf', 'fzf', 'help', 'man',
-            \ 'git', 'gitcommit', 'fugitive', 'fugtiveblame', 'diff',
+            \ 'git', 'gitcommit', 'fugitive', 'fugitiveblame', 'diff',
             \ 'vimspector', 'vimspectorprompt',
             \ 'terminal', 'floaterm', 'undotree', 'dropbar', 'dropbar_preview',
             \ ]
