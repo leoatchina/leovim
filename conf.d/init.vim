@@ -62,7 +62,7 @@ if get(g:, 'leovim_loaded', 0) == 0
     execute 'set rtp^=' . escape($LEOVIM_PACK_DIR, ' ,\')
     execute 'set rtp^=' . escape($LEOVIM_INIT_DIR, ' ,\')
 endif
-if !exists('g:packs')
+if !exists('g:packs') || type(g:packs) != type([])
     let g:packs = []
 endif
 " --------------------------

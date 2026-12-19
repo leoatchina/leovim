@@ -711,11 +711,8 @@ function! pack#end() abort
 endfunction
 
 function! pack#update() abort
-    " Preserve packs registered in this session, then re-read user config.
-    let g:packs = copy(get(g:, 'packs', []))
-    let vimrc_opt = expand('~/.vimrc.opt')
-    if filereadable(vimrc_opt)
-        execute 'source ' . fnameescape(vimrc_opt)
-    endif
+    " Only update installed plugins; do NOT re-source ~/.vimrc.opt here,
+    " its mappings/autocmds are not idempotent and g:packs is already set
+    " during startup. Re-run :source conf.d/init.vim explicitly if needed.
     PlugUpdate
 endfunction

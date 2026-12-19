@@ -174,7 +174,8 @@ function! utils#has_backspace() abort
 endfunction
 
 function! utils#trim(str) abort
-    return substitute(a:str, "^\s\+\|\s\+$", "", "g")
+    " single quotes: double quotes would degenerate \s \+ \| into literals
+    return substitute(a:str, '^\s\+\|\s\+$', '', 'g')
 endfunction
 
 function! utils#expand(path, ...) abort
