@@ -18,8 +18,9 @@ endif
 " Load order:
 "   1. pack#begin() scans local opt plugins and starts vim-plug
 "   2. source ~/.vimrc.opt so users fill g:packs (or declare PackAdd)
-"   3. source vscode.vim or main.vim (main.vim ends with completion fallback)
+"   3. source common.vim (vscode) or main.vim (main.vim ends with completion fallback)
 "   4. pack#end()
+"   5. in vscode, source vscode.vim on VimEnter (after plugin/*.vim) so vscode maps win
 "
 " The completion fallback before pack#end() is intentional: when advanced
 " completion plugins are planned but not installed yet, the current session
@@ -167,8 +168,8 @@ map <F11> <Nop>
 map <F12> <Nop>
 map <C-i> <Nop>
 map <C-z> <Nop>
-" F1 as keymap help (g?)
-nmap <F1> g?
+" F1 as keymap help (g?); no-op when g? is unmapped so builtin ROT13 doesn't fire
+nmap <expr><F1> empty(maparg('g?', 'n')) ? '' : 'g?'
 " --------------------------
 " reserved keys
 " --------------------------
@@ -262,9 +263,19 @@ if has('nvim')
 endif
 " different for vscode and main config
 if utils#is_vscode()
-    execute 'source ' . fnameescape($LEOVIM_INIT_DIR . '/vscode.vim')
+    execute 'source ' . fnameescape($LEOVIM_PLUG_DIR . '/common.vim')
 else
     execute 'source ' . fnameescape($LEOVIM_MAIN_DIR . '/main.vim')
 endif
 call pack#end()
+if utils#is_vscode()
+    if v:vim_did_enter
+        execute 'source ' . fnameescape($LEOVIM_INIT_DIR . '/vscode.vim')
+    else
+        augroup leovim_vscode
+            autocmd!
+            autocmd VimEnter * ++once execute 'source ' . fnameescape($LEOVIM_INIT_DIR . '/vscode.vim')
+        augroup END
+    endif
+endif
 let g:leovim_loaded = 1

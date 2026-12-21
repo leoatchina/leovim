@@ -602,15 +602,23 @@ function! s:get_cursor_pos(text, col) abort
             " (':' is in win32 isfname, '#' in unix isfname); split it back off
             if m[2] ==# ''
                 let tail = matchlist(m[1], '\v^(.{-})%([#:](\d+))%(:(\d+))?$')
-                if !empty(tail[1])
+                if !empty(tail) && !empty(tail[1])
                     let m[1] = tail[1]
                     let m[2] = tail[2]
                     let m[3] = tail[3]
                 endif
+            elseif m[3] ==# ''
+                " Unix isfname includes '#': file#line:col puts 'file#line' in m[1] and 'col' in m[2]
+                let tail = matchlist(m[1], '\v^(.{-})#(\d+)$')
+                if !empty(tail) && !empty(tail[1])
+                    let m[1] = tail[1]
+                    let m[3] = m[2]
+                    let m[2] = tail[2]
+                endif
             endif
             return [m[1], m[2], m[3]]
         endif
-        let start = begin + 1
+        let start = begin + strlen(m[0])
     endwhile
     return []
 endfunction
@@ -623,7 +631,8 @@ function! utils#open_link(text, col) abort
             echom 'Opening "' . l:url . '"'
             return
         endif
-    elseif has('nvim')
+    endif
+    if has('nvim')
         " fall back to the builtin OS handler for URIs under cursor
         if expand('<cfile>') =~? '^\a[[:alnum:]+.-]*://'
             lua vim.ui.open(vim.fn.expand('<cfile>'))
