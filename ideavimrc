@@ -1,0 +1,228 @@
+" ============================================================================
+" LeoVim -> OpenIDEA (ideavimrc -> ~/.ideavimrc)
+" Reference: https://openidea.sh/zh/guide/vim
+" Usage:
+"   ln -sf ~/.leovim/ideavimrc ~/.ideavimrc
+" ============================================================================
+" --------------------------
+" core options (OpenIDEA supported subset only -> 0 ignored lines)
+" --------------------------
+let mapleader = " "
+set number
+set relativenumber
+set clipboard+=unnamedplus
+set textwidth=160
+" --------------------------
+" copy path / line / dir / AI agent reference (<M-y>*)
+" --------------------------
+" absolute file path + line (Visual: path:start-end)
+nnoremap <M-y>l <Action>(editor.copyAbsolutePathWithLineNumber)
+xnoremap <M-y>l <Action>(editor.copyAbsolutePathWithLineNumber)
+" relative file path + line (Visual: path:start-end)
+nnoremap <M-y>L <Action>(editor.copyPathWithLineNumber)
+xnoremap <M-y>L <Action>(editor.copyPathWithLineNumber)
+" absolute file path
+nnoremap <M-y>f <Action>(editor.copyPath)
+xnoremap <M-y>f <Action>(editor.copyPath)
+" OpenIDEA native AI `@` mention (@rel/path or @rel/path:start-end)
+nnoremap <M-y>a <Action>(agents.copyAgentReference)
+xnoremap <M-y>a <Action>(agents.copyAgentReference)
+" Copy Path/Reference popup (OpenIDEA has no direct copy-parent-dir action)
+nnoremap <M-y>d <Action>(editor.copyPathReference)
+xnoremap <M-y>d <Action>(editor.copyPathReference)
+" locate file in Project tree (press Left for parent dir, then copy path/@dir/)
+nnoremap <M-y>D <Action>(SelectOpenedFileInProjectView)
+" qualified symbol reference
+nnoremap <M-y>r <Action>(editor.copyReference)
+xnoremap <M-y>r <Action>(editor.copyReference)
+" --------------------------
+" basic motion & editing
+" --------------------------
+nnoremap H ^
+xnoremap H ^
+onoremap H ^
+nnoremap L $
+xnoremap L $
+onoremap L $
+nnoremap j gj
+nnoremap k gk
+nnoremap gj j
+nnoremap gk k
+xnoremap > >gv
+xnoremap < <gv
+nnoremap <BS> :nohlsearch<CR>
+nnoremap <CR> <Action>(Forward)
+nnoremap <C-o> <Action>(Back)
+nnoremap gb <Action>(JumpToLastChange)
+nnoremap <M-S-{> <Action>(EditorCodeBlockStart)
+nnoremap <M-S-}> <Action>(EditorCodeBlockEnd)
+xnoremap <M-S-{> <Action>(EditorCodeBlockStartWithSelection)
+xnoremap <M-S-}> <Action>(EditorCodeBlockEndWithSelection)
+nnoremap Y y$
+xnoremap zp "_dP
+nnoremap <M-S-A> ggVG
+nnoremap ZU gUiw
+nnoremap ZD guiw
+nnoremap ZT zt
+nnoremap z- zb
+nnoremap <leader>n <Action>(EditorToggleShowLineNumbers)
+" insert mode navigation & escape
+inoremap <C-a> <C-o>I
+inoremap <C-e> <C-o>A
+inoremap <M-h> <Left>
+inoremap <M-j> <Down>
+inoremap <M-k> <Up>
+inoremap <M-l> <Right>
+inoremap <M-q> <Esc>
+xnoremap <M-q> <Esc>
+inoremap <M-x> <Del>
+inoremap <M-S-X> <BS>
+" commenting
+nnoremap <leader>cc <Action>(CommentByLineComment)
+xnoremap <leader>cc <Action>(CommentByLineComment)
+nnoremap <leader>cm <Action>(CommentByBlockComment)
+xnoremap <leader>cm <Action>(CommentByBlockComment)
+" structural selection & multi-cursor
+nnoremap <M-s> <Action>(EditorSelectWord)
+xnoremap <Tab> <Action>(EditorSelectWord)
+xnoremap <M-S-S> <Action>(EditorUnSelectWord)
+nnoremap <C-n> <Action>(SelectNextOccurrence)
+xnoremap <C-n> <Action>(SelectNextOccurrence)
+" --------------------------
+" save, close, files, search & bookmarks
+" --------------------------
+nnoremap <leader>w <Action>(SaveAll)
+xnoremap <leader>w <Action>(SaveAll)
+nnoremap <leader>q <Action>(CloseContent)
+nnoremap <leader>Q <Action>(editor.closeOtherTabs)
+nnoremap <leader><BS> <Action>(CloseAllEditors)
+nnoremap <leader>p <Action>(GotoFile)
+nnoremap <leader>u <Action>(RecentFiles)
+nnoremap <leader>U <Action>(RecentLocations)
+nnoremap <leader>fe <Action>(NewScratchFile)
+nnoremap <leader>fs <Action>(NewScratchBuffer)
+nnoremap <leader>/ <Action>(FindInPath)
+xnoremap <leader>/ <Action>(FindInPath)
+nnoremap <leader>r <Action>(ReplaceInPath)
+nnoremap <leader>s <Action>(SearchEverywhere)
+nnoremap <M-k><M-f> <Action>(GotoAction)
+nnoremap <C-f> <Action>(Find)
+nnoremap <leader>m <Action>(ShowBookmarks)
+nnoremap <leader>M <Action>(ToggleBookmark)
+nnoremap ;m <Action>(GotoNextBookmark)
+nnoremap ,m <Action>(GotoPreviousBookmark)
+" --------------------------
+" LSP, navigation, symbols, diagnostics & refactor
+" --------------------------
+nnoremap gd <Action>(GotoDeclaration)
+nnoremap gi <Action>(GotoImplementation)
+nnoremap g/ <Action>(FindUsages)
+nnoremap K <Action>(QuickJavaDoc)
+nnoremap J <Action>(ShowErrorDescription)
+nnoremap <M-;> <Action>(toolwindow.problems)
+nnoremap ;d <Action>(GotoNextError)
+nnoremap ,d <Action>(GotoPreviousError)
+nnoremap <leader>t <Action>(FileStructurePopup)
+nnoremap <leader>S <Action>(GotoSymbol)
+nnoremap gh <Action>(CallHierarchy)
+nnoremap gs <Action>(TypeHierarchy)
+nnoremap gS <Action>(GotoSuperMethod)
+nnoremap ;f <Action>(MethodDown)
+nnoremap ,f <Action>(MethodUp)
+nnoremap ;u <Action>(FindWordAtCaret)
+nnoremap ,u <Action>(FindPrevWordAtCaret)
+nnoremap gr <Action>(RenameElement)
+nnoremap <leader>a <Action>(ShowIntentionActions)
+xnoremap <leader>a <Action>(ShowIntentionActions)
+nnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
+xnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
+nnoremap <leader>= <Action>(ReformatCode)
+xnoremap <leader>= <Action>(ReformatCode)
+nnoremap <leader>A <Action>(OptimizeImports)
+" --------------------------
+" tabs, splits, <M-HJKL> navigation, terminal & folding
+" --------------------------
+nnoremap <M-n> <Action>(NextTab)
+nnoremap <M-p> <Action>(PreviousTab)
+nnoremap <M-S-H> <Action>(editor.focusLeftSplitter)
+nnoremap <M-S-J> <Action>(editor.focusLowerSplitter)
+nnoremap <M-S-K> <Action>(editor.focusUpperSplitter)
+nnoremap <M-S-L> <Action>(editor.focusRightSplitter)
+xnoremap <M-S-H> <Action>(editor.focusLeftSplitter)
+xnoremap <M-S-J> <Action>(editor.focusLowerSplitter)
+xnoremap <M-S-K> <Action>(editor.focusUpperSplitter)
+xnoremap <M-S-L> <Action>(editor.focusRightSplitter)
+inoremap <M-S-H> <Action>(editor.focusLeftSplitter)
+inoremap <M-S-J> <Action>(editor.focusLowerSplitter)
+inoremap <M-S-K> <Action>(editor.focusUpperSplitter)
+inoremap <M-S-L> <Action>(editor.focusRightSplitter)
+nnoremap <Tab>] <Action>(SplitVertically)
+nnoremap <Tab>[ <Action>(SplitHorizontally)
+" terminal (<M--> toggle, <M-=> new tab, <M-S-_> hide panel, <M-S-+> terminal in editor)
+nnoremap <M--> <Action>(ActivateTerminalToolWindow)
+xnoremap <M--> <Action>(ActivateTerminalToolWindow)
+inoremap <M--> <Action>(ActivateTerminalToolWindow)
+nnoremap <M-=> <Action>(terminal.new)
+xnoremap <M-=> <Action>(terminal.new)
+inoremap <M-=> <Action>(terminal.new)
+nnoremap <M-S-_> <Action>(HideActiveWindow)
+xnoremap <M-S-_> <Action>(HideActiveWindow)
+inoremap <M-S-_> <Action>(HideActiveWindow)
+nnoremap <M-S-+> <Action>(terminal.newInEditor)
+xnoremap <M-S-+> <Action>(terminal.newInEditor)
+inoremap <M-S-+> <Action>(terminal.newInEditor)
+" sidebars & view
+nnoremap <C-b> <Action>(ActivateProjectToolWindow)
+nnoremap <C-t> <Action>(ActivateStructureToolWindow)
+nnoremap ZF <Action>(ToggleZenMode)
+nnoremap ZO <Action>(MaximizeEditorInSplit)
+nnoremap <M-z> <Action>(ToggleDistractionFreeMode)
+" folding
+nnoremap z<BS> <Action>(CollapseAllRegions)
+nnoremap z<CR> <Action>(ExpandAllRegions)
+nnoremap <leader>za <Action>(CollapseRegion)
+nnoremap <leader>zo <Action>(ExpandRegion)
+" --------------------------
+" Git / VCS
+" --------------------------
+nnoremap ;g <Action>(VcsShowNextChangeMarker)
+nnoremap ,g <Action>(VcsShowPrevChangeMarker)
+nnoremap | <Action>(Compare.SameVersion)
+nnoremap <Tab><Tab> <Action>(Annotate)
+nnoremap <M-g>a <Action>(Git.Add)
+nnoremap <M-g><CR> <Action>(CheckinProject)
+nnoremap <M-g>u <Action>(Vcs.Push)
+nnoremap <M-g>r <Action>(ChangesView.Revert)
+nnoremap <M-g>b <Action>(Git.Branches)
+nnoremap <M-g>i <Action>(Vcs.QuickListPopupAction)
+nnoremap <M-g>o <Action>(RecentChanges)
+nnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
+xnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
+" --------------------------
+" run, build & debug
+" --------------------------
+nnoremap <M-S-R> <Action>(Run)
+nnoremap <M-S-T> <Action>(RunClass)
+nnoremap <M-S-B> <Action>(CompileDirty)
+nnoremap <Tab>q <Action>(Stop)
+nnoremap <M-e><CR> <Action>(Debug)
+nnoremap <M-e>r <Action>(Resume)
+nnoremap <M-e>. <Action>(Rerun)
+nnoremap <M-e>p <Action>(Pause)
+nnoremap <M-e><Space> <Action>(ToggleLineBreakpoint)
+nnoremap <M-e>n <Action>(StepOver)
+nnoremap <M-e>i <Action>(StepInto)
+nnoremap <M-e>o <Action>(StepOut)
+nnoremap <M-e><M-e> <Action>(RunToCursor)
+nnoremap <M-e>c <Action>(Debugger.RemoveAllBreakpointsInFile)
+nnoremap <M-m>b <Action>(ViewBreakpoints)
+nnoremap - <Action>(EvaluateExpression)
+xnoremap - <Action>(EvaluateExpression)
+" --------------------------
+" OpenIDEA AI Agent
+" --------------------------
+nnoremap <M-i>o <Action>(agents.showToolWindow)
+nnoremap <M-i><CR> <Action>(agents.newTask)
+nnoremap <M-i><M-i> <Action>(agents.focusInput)
+nnoremap <M-i>l <Action>(agents.sendToAgent)
+xnoremap <M-i>l <Action>(agents.sendToAgent)

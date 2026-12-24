@@ -145,6 +145,7 @@ else
     success "leovim has been linked to $HOME/.leovim"
 fi
 create_symlinks "$APP_PATH/clean.sh" "$HOME/.leovim.clean"
+create_symlinks "$APP_PATH/ideavimrc" "$HOME/.ideavimrc"
 
 # create config
 create_vimrc "$HOME/.vimrc"
