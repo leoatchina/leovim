@@ -157,6 +157,7 @@ inoremap <M-S-K> <Action>(editor.focusUpperSplitter)
 inoremap <M-S-L> <Action>(editor.focusRightSplitter)
 nnoremap <M-]> <Action>(SplitVertically)
 nnoremap <M-[> <Action>(SplitHorizontally)
+nnoremap <M-q> :close<CR>
 " bottom panel & terminal (<M--> toggle bottom panel, <M-=> open/focus terminal)
 nnoremap <M--> <Action>(toolwindow.toggleBottom)
 xnoremap <M--> <Action>(toolwindow.toggleBottom)
