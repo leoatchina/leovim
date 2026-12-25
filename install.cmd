@@ -38,6 +38,8 @@ IF NOT EXIST "%HOME%\.gvimrc" (
 REM mklink
 call del    "%HOME%\_leovim.clean.cmd"
 call mklink "%HOME%\_leovim.clean.cmd" "%APP_PATH%\clean.cmd"
+call del    "%HOME%\.ideavimrc"
+call mklink "%HOME%\.ideavimrc" "%APP_PATH%\ideavimrc"
 
 REM mkdir for install
 IF NOT EXIST "%HOME%\.leovim.d" (

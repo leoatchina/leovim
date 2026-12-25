@@ -20,6 +20,7 @@ NULL
 .plan/
 .update/
 .upgrade/
+.openidea/
 .vscode/
 .cursor/
 .windsurf/
