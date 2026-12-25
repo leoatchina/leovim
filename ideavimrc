@@ -13,6 +13,124 @@ set relativenumber
 set clipboard+=unnamedplus
 set textwidth=160
 " --------------------------
+" basic motion & editing
+" --------------------------
+" motions
+nnoremap H ^
+xnoremap H ^
+onoremap H ^
+nnoremap L $
+xnoremap L $
+onoremap L $
+nnoremap j gj
+nnoremap k gk
+nnoremap gj j
+nnoremap gk k
+nnoremap <M-S-{> <Action>(EditorCodeBlockStart)
+nnoremap <M-S-}> <Action>(EditorCodeBlockEnd)
+xnoremap <M-S-{> <Action>(EditorCodeBlockStartWithSelection)
+xnoremap <M-S-}> <Action>(EditorCodeBlockEndWithSelection)
+nnoremap ZT zt
+nnoremap z- zb
+" editing helpers
+xnoremap > >gv
+xnoremap < <gv
+nnoremap Y y$
+xnoremap zp "_dP
+nnoremap <M-S-A> ggVG
+nnoremap ZU gUiw
+nnoremap ZD guiw
+nnoremap <BS> :nohlsearch<CR>
+nnoremap <leader>n <Action>(EditorToggleShowLineNumbers)
+" insert mode navigation & escape
+inoremap <C-a> <C-o>I
+inoremap <C-e> <C-o>A
+inoremap <M-h> <Left>
+inoremap <M-j> <Down>
+inoremap <M-k> <Up>
+inoremap <M-l> <Right>
+inoremap <M-q> <Esc>
+xnoremap <M-q> <Esc>
+inoremap <M-x> <Del>
+inoremap <M-S-X> <BS>
+" commenting
+nnoremap <leader>cc <Action>(CommentByLineComment)
+xnoremap <leader>cc <Action>(CommentByLineComment)
+nnoremap <leader>cm <Action>(CommentByBlockComment)
+xnoremap <leader>cm <Action>(CommentByBlockComment)
+" structural selection & multi-cursor
+nnoremap <M-s> <Action>(EditorSelectWord)
+xnoremap <Tab> <Action>(EditorSelectWord)
+xnoremap <M-s> <Action>(EditorSelectWord)
+xnoremap <M-S-S> <Action>(EditorUnSelectWord)
+nnoremap <C-n> <Action>(SelectNextOccurrence)
+xnoremap <C-n> <Action>(SelectNextOccurrence)
+" folding
+nnoremap z<BS> <Action>(CollapseAllRegions)
+nnoremap z<CR> <Action>(ExpandAllRegions)
+nnoremap <leader>za <Action>(CollapseRegion)
+nnoremap <leader>zo <Action>(ExpandRegion)
+" --------------------------
+" files, scratch & bookmarks
+" --------------------------
+nnoremap <leader>w <Action>(SaveAll)
+xnoremap <leader>w <Action>(SaveAll)
+nnoremap <leader>q <Action>(CloseContent)
+nnoremap <leader>Q <Action>(editor.closeOtherTabs)
+nnoremap <leader><BS> <Action>(CloseAllEditors)
+nnoremap <leader>F <Action>(NewScratchFile)
+nnoremap <leader>B <Action>(NewScratchBuffer)
+nnoremap <leader>m <Action>(ShowBookmarks)
+nnoremap <leader>M <Action>(ToggleBookmark)
+nnoremap ;m <Action>(GotoNextBookmark)
+nnoremap ,m <Action>(GotoPreviousBookmark)
+" --------------------------
+" search, history & navigation
+" --------------------------
+" search & replace
+nnoremap <leader>s <Action>(SearchEverywhere)
+nnoremap <leader>/ <Action>(Find)
+nnoremap <C-f> <Action>(Find)
+nnoremap <leader>r <Action>(ReplaceInPath)
+nnoremap ;u <Action>(FindWordAtCaret)
+nnoremap ,u <Action>(FindPrevWordAtCaret)
+" jump history & recent
+nnoremap <CR> <Action>(Forward)
+nnoremap <C-o> <Action>(Back)
+nnoremap gb <Action>(JumpToLastChange)
+nnoremap <leader>u <Action>(RecentFiles)
+nnoremap <leader>U <Action>(RecentLocations)
+" LSP & symbol goto
+nnoremap gd <Action>(GotoDeclaration)
+nnoremap gD <Action>(GotoTypeDeclaration)
+nnoremap gi <Action>(GotoImplementation)
+nnoremap gc <Action>(GotoClass)
+nnoremap gt <Action>(GotoTest)
+nnoremap gr <Action>(GotoRelated)
+nnoremap gs <Action>(GotoSymbol)
+nnoremap gS <Action>(GotoSuperMethod)
+nnoremap g/ <Action>(FindUsages)
+nnoremap <leader>t <Action>(FileStructurePopup)
+" docs, hierarchy, methods & diagnostics
+nnoremap K <Action>(QuickJavaDoc)
+nnoremap J <Action>(ShowErrorDescription)
+nnoremap gh <Action>(CallHierarchy)
+nnoremap gH <Action>(TypeHierarchy)
+nnoremap ;f <Action>(MethodDown)
+nnoremap ,f <Action>(MethodUp)
+nnoremap ;d <Action>(GotoNextError)
+nnoremap ,d <Action>(GotoPreviousError)
+" --------------------------
+" code actions, refactor & format
+" --------------------------
+nnoremap <leader>a <Action>(ShowIntentionActions)
+xnoremap <leader>a <Action>(ShowIntentionActions)
+nnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
+xnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
+nnoremap <leader>= <Action>(ReformatCode)
+xnoremap <leader>= <Action>(ReformatCode)
+nnoremap <leader>A <Action>(OptimizeImports)
+" --------------------------
 " copy path / line / dir / AI agent reference (<M-y>*)
 " --------------------------
 " absolute file path + line (Visual: path:start-end)
@@ -36,116 +154,14 @@ xnoremap <M-y>r <Action>(editor.copyReference)
 nnoremap <M-y><M-y> <Action>(editor.copyPathReference)
 xnoremap <M-y><M-y> <Action>(editor.copyPathReference)
 " --------------------------
-" basic motion & editing
+" tabs, splits, panels & layout
 " --------------------------
-nnoremap H ^
-xnoremap H ^
-onoremap H ^
-nnoremap L $
-xnoremap L $
-onoremap L $
-nnoremap j gj
-nnoremap k gk
-nnoremap gj j
-nnoremap gk k
-xnoremap > >gv
-xnoremap < <gv
-nnoremap <BS> :nohlsearch<CR>
-nnoremap <CR> <Action>(Forward)
-nnoremap <C-o> <Action>(Back)
-nnoremap gb <Action>(JumpToLastChange)
-nnoremap <M-S-{> <Action>(EditorCodeBlockStart)
-nnoremap <M-S-}> <Action>(EditorCodeBlockEnd)
-xnoremap <M-S-{> <Action>(EditorCodeBlockStartWithSelection)
-xnoremap <M-S-}> <Action>(EditorCodeBlockEndWithSelection)
-nnoremap Y y$
-xnoremap zp "_dP
-nnoremap <M-S-A> ggVG
-nnoremap ZU gUiw
-nnoremap ZD guiw
-nnoremap ZT zt
-nnoremap z- zb
-nnoremap <leader>n <Action>(EditorToggleShowLineNumbers)
-" insert mode navigation & escape
-inoremap <C-a> <C-o>I
-inoremap <C-e> <C-o>A
-inoremap <M-h> <Left>
-inoremap <M-j> <Down>
-inoremap <M-k> <Up>
-inoremap <M-l> <Right>
-inoremap <M-q> <Esc>
-xnoremap <M-q> <Esc>
-inoremap <M-x> <Del>
-inoremap <M-S-X> <BS>
-" commenting
-nnoremap <leader>cc <Action>(CommentByLineComment)
-xnoremap <leader>cc <Action>(CommentByLineComment)
-nnoremap <leader>cm <Action>(CommentByBlockComment)
-xnoremap <leader>cm <Action>(CommentByBlockComment)
-" structural selection & multi-cursor
-nnoremap <M-s> <Action>(EditorSelectWord)
-xnoremap <Tab> <Action>(EditorSelectWord)
-xnoremap <M-S-S> <Action>(EditorUnSelectWord)
-nnoremap <C-n> <Action>(SelectNextOccurrence)
-xnoremap <C-n> <Action>(SelectNextOccurrence)
-" --------------------------
-" save, close, files, search & bookmarks
-" --------------------------
-nnoremap <leader>w <Action>(SaveAll)
-xnoremap <leader>w <Action>(SaveAll)
-nnoremap <leader>q <Action>(CloseContent)
-nnoremap <leader>Q <Action>(editor.closeOtherTabs)
-nnoremap <leader><BS> <Action>(CloseAllEditors)
-nnoremap <leader>p <Action>(GotoFile)
-nnoremap <leader>u <Action>(RecentFiles)
-nnoremap <leader>U <Action>(RecentLocations)
-nnoremap <leader>fe <Action>(NewScratchFile)
-nnoremap <leader>fs <Action>(NewScratchBuffer)
-nnoremap <leader>/ <Action>(FindInPath)
-xnoremap <leader>/ <Action>(FindInPath)
-nnoremap <leader>r <Action>(ReplaceInPath)
-nnoremap <leader>s <Action>(SearchEverywhere)
-nnoremap <M-k><M-f> <Action>(GotoAction)
-nnoremap <C-f> <Action>(Find)
-nnoremap <leader>m <Action>(ShowBookmarks)
-nnoremap <leader>M <Action>(ToggleBookmark)
-nnoremap ;m <Action>(GotoNextBookmark)
-nnoremap ,m <Action>(GotoPreviousBookmark)
-" --------------------------
-" LSP, navigation, symbols, diagnostics & refactor
-" --------------------------
-nnoremap gd <Action>(GotoDeclaration)
-nnoremap gD <Action>(GotoTypeDeclaration)
-nnoremap gi <Action>(GotoImplementation)
-nnoremap gc <Action>(GotoClass)
-nnoremap gt <Action>(GotoTest)
-nnoremap gr <Action>(GotoRelated)
-nnoremap g/ <Action>(FindUsages)
-nnoremap K <Action>(QuickJavaDoc)
-nnoremap J <Action>(ShowErrorDescription)
-nnoremap ;d <Action>(GotoNextError)
-nnoremap ,d <Action>(GotoPreviousError)
-nnoremap <leader>t <Action>(FileStructurePopup)
-nnoremap <leader>S <Action>(GotoSymbol)
-nnoremap gh <Action>(CallHierarchy)
-nnoremap gs <Action>(TypeHierarchy)
-nnoremap gS <Action>(GotoSuperMethod)
-nnoremap ;f <Action>(MethodDown)
-nnoremap ,f <Action>(MethodUp)
-nnoremap ;u <Action>(FindWordAtCaret)
-nnoremap ,u <Action>(FindPrevWordAtCaret)
-nnoremap <leader>a <Action>(ShowIntentionActions)
-xnoremap <leader>a <Action>(ShowIntentionActions)
-nnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
-xnoremap <leader>R <Action>(Refactorings.QuickListPopupAction)
-nnoremap <leader>= <Action>(ReformatCode)
-xnoremap <leader>= <Action>(ReformatCode)
-nnoremap <leader>A <Action>(OptimizeImports)
-" --------------------------
-" tabs, splits, <M-HJKL> navigation, terminal & folding
-" --------------------------
+" tabs & splits
 nnoremap <M-n> <Action>(NextTab)
 nnoremap <M-p> <Action>(PreviousTab)
+nnoremap <M-]> <Action>(SplitVertically)
+nnoremap <M-[> <Action>(SplitHorizontally)
+nnoremap <M-q> :close<CR>
 nnoremap <M-S-H> <Action>(editor.focusLeftSplitter)
 nnoremap <M-S-J> <Action>(editor.focusLowerSplitter)
 nnoremap <M-S-K> <Action>(editor.focusUpperSplitter)
@@ -158,9 +174,6 @@ inoremap <M-S-H> <Action>(editor.focusLeftSplitter)
 inoremap <M-S-J> <Action>(editor.focusLowerSplitter)
 inoremap <M-S-K> <Action>(editor.focusUpperSplitter)
 inoremap <M-S-L> <Action>(editor.focusRightSplitter)
-nnoremap <M-]> <Action>(SplitVertically)
-nnoremap <M-[> <Action>(SplitHorizontally)
-nnoremap <M-q> :close<CR>
 " bottom panel & terminal (<M--> toggle bottom panel, <M-=> open/focus terminal)
 nnoremap <M--> <Action>(toolwindow.toggleBottom)
 xnoremap <M--> <Action>(toolwindow.toggleBottom)
@@ -182,14 +195,10 @@ nnoremap \s <Action>(toolwindow.services)
 nnoremap \D <Action>(toolwindow.database)
 nnoremap \h <Action>(toolwindow.hideAll)
 nnoremap \\ <Action>(toolwindow.jumpToLast)
+" layout modes
 nnoremap ZF <Action>(ToggleZenMode)
 nnoremap ZO <Action>(MaximizeEditorInSplit)
 nnoremap <M-z> <Action>(ToggleDistractionFreeMode)
-" folding
-nnoremap z<BS> <Action>(CollapseAllRegions)
-nnoremap z<CR> <Action>(ExpandAllRegions)
-nnoremap <leader>za <Action>(CollapseRegion)
-nnoremap <leader>zo <Action>(ExpandRegion)
 " --------------------------
 " Git / VCS
 " --------------------------
@@ -207,11 +216,10 @@ nnoremap <M-g>o <Action>(RecentChanges)
 nnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
 xnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
 " --------------------------
-" run, build & debug
+" run & debug
 " --------------------------
 nnoremap <M-S-R> <Action>(Run)
 nnoremap <M-S-T> <Action>(RunClass)
-nnoremap <M-S-B> <Action>(CompileDirty)
 nnoremap <M-e><CR> <Action>(Debug)
 nnoremap <M-e>r <Action>(Resume)
 nnoremap <M-e>. <Action>(Rerun)
