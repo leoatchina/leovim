@@ -27,14 +27,14 @@ xnoremap <M-y>f <Action>(editor.copyPath)
 " OpenIDEA native AI `@` mention (@rel/path or @rel/path:start-end)
 nnoremap <M-y>a <Action>(agents.copyAgentReference)
 xnoremap <M-y>a <Action>(agents.copyAgentReference)
-" Copy Path/Reference popup (OpenIDEA has no direct copy-parent-dir action)
-nnoremap <M-y>d <Action>(editor.copyPathReference)
-xnoremap <M-y>d <Action>(editor.copyPathReference)
 " locate file in Project tree (press Left for parent dir, then copy path/@dir/)
-nnoremap <M-y>D <Action>(SelectOpenedFileInProjectView)
+nnoremap <M-y>d <Action>(SelectOpenedFileInProjectView)
 " qualified symbol reference
 nnoremap <M-y>r <Action>(editor.copyReference)
 xnoremap <M-y>r <Action>(editor.copyReference)
+" Copy Path/Reference popup (OpenIDEA has no direct copy-parent-dir action)
+nnoremap <M-y><M-y> <Action>(editor.copyPathReference)
+xnoremap <M-y><M-y> <Action>(editor.copyPathReference)
 " --------------------------
 " basic motion & editing
 " --------------------------
