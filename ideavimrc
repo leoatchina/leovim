@@ -40,6 +40,8 @@ xnoremap zp "_dP
 nnoremap ZU gUiw
 nnoremap ZD guiw
 nnoremap <BS> :nohlsearch<CR>
+" trim trailing whitespace (OpenIDEA default pcre/JS regex; $1 avoids empty-replace fallback)
+nnoremap g<Space> :%s/^(.*?)[ \t]+$/$1/<CR>
 nnoremap <leader>n <Action>(EditorToggleShowLineNumbers)
 " insert mode navigation & escape
 inoremap <C-a> <C-o>I
@@ -163,7 +165,7 @@ nnoremap <M-n> <Action>(NextTab)
 nnoremap <M-p> <Action>(PreviousTab)
 nnoremap <M-]> <Action>(SplitVertically)
 nnoremap <M-[> <Action>(SplitHorizontally)
-nnoremap <M-q> :close<CR>
+nnoremap <M-q> :q<CR>
 nnoremap <M-S-H> <Action>(editor.focusLeftSplitter)
 nnoremap <M-S-J> <Action>(editor.focusLowerSplitter)
 nnoremap <M-S-K> <Action>(editor.focusUpperSplitter)
