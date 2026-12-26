@@ -87,30 +87,32 @@ nnoremap ,m <Action>(GotoPreviousBookmark)
 " --------------------------
 " search, history & navigation
 " --------------------------
-" search & replace
+" Search Everywhere tabs (All=<leader>s, Files=<C-p>, Actions=<C-S-p>)
 nnoremap <leader>s <Action>(SearchEverywhere)
+nnoremap gc <Action>(GotoClass)
+nnoremap gs <Action>(GotoSymbol)
+nnoremap ge <Action>(navigate.gotoEndpoint)
+nnoremap gm <Action>(navigate.searchEverywhere.plugin.allon2.mybatis-helper.statements)
+nnoremap gb <Action>(navigate.searchEverywhere.plugin.aritti.spring-beans.beans)
+" find & replace (FindInPath=<C-S-f>)
 nnoremap <leader>/ <Action>(Find)
 nnoremap <C-f> <Action>(Find)
 nnoremap <leader>r <Action>(ReplaceInPath)
 nnoremap ;u <Action>(FindWordAtCaret)
 nnoremap ,u <Action>(FindPrevWordAtCaret)
-" jump history & recent
+" jump history & recent (gi = Vim native last insert)
 nnoremap <CR> <Action>(Forward)
 nnoremap <C-o> <Action>(Back)
+nnoremap gI <Action>(JumpToLastChange)
 nnoremap <leader>u <Action>(RecentFiles)
 nnoremap <leader>U <Action>(RecentLocations)
-" LSP & symbol goto
+" LSP & code navigation
 nnoremap gd <Action>(GotoDeclaration)
 nnoremap gD <Action>(GotoTypeDeclaration)
 nnoremap g<CR> <Action>(GotoImplementation)
-nnoremap gc <Action>(GotoClass)
+nnoremap gS <Action>(GotoSuperMethod)
 nnoremap gt <Action>(GotoTest)
 nnoremap gr <Action>(GotoRelated)
-nnoremap gs <Action>(GotoSymbol)
-nnoremap ge <Action>(navigate.gotoEndpoint)
-nnoremap gm <Action>(navigate.searchEverywhere.plugin.allon2.mybatis-helper.statements)
-nnoremap gb <Action>(navigate.searchEverywhere.plugin.aritti.spring-beans.beans)
-nnoremap gS <Action>(GotoSuperMethod)
 nnoremap g/ <Action>(FindUsages)
 nnoremap <leader>t <Action>(FileStructurePopup)
 " docs, hierarchy, methods & diagnostics
@@ -123,7 +125,7 @@ nnoremap ,f <Action>(MethodUp)
 nnoremap ;d <Action>(GotoNextError)
 nnoremap ,d <Action>(GotoPreviousError)
 " --------------------------
-" code actions, refactor & format
+" code actions, refactor & format (Rename=F2)
 " --------------------------
 nnoremap <leader>a <Action>(ShowIntentionActions)
 xnoremap <leader>a <Action>(ShowIntentionActions)
@@ -218,7 +220,7 @@ nnoremap <M-g>o <Action>(RecentChanges)
 nnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
 xnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
 " --------------------------
-" run & debug
+" run & debug (Build=<C-S-b>)
 " --------------------------
 nnoremap <M-S-R> <Action>(Run)
 nnoremap <M-S-T> <Action>(RunClass)
