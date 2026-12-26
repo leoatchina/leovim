@@ -102,7 +102,7 @@ nnoremap <leader>U <Action>(RecentLocations)
 " LSP & symbol goto
 nnoremap gd <Action>(GotoDeclaration)
 nnoremap gD <Action>(GotoTypeDeclaration)
-nnoremap gi <Action>(GotoImplementation)
+nnoremap g<CR> <Action>(GotoImplementation)
 nnoremap gc <Action>(GotoClass)
 nnoremap gt <Action>(GotoTest)
 nnoremap gr <Action>(GotoRelated)
