@@ -37,7 +37,6 @@ xnoremap > >gv
 xnoremap < <gv
 nnoremap Y y$
 xnoremap zp "_dP
-nnoremap <M-S-A> ggVG
 nnoremap ZU gUiw
 nnoremap ZD guiw
 nnoremap <BS> :nohlsearch<CR>
@@ -73,11 +72,11 @@ nnoremap <leader>zo <Action>(ExpandRegion)
 " --------------------------
 " files, scratch & bookmarks
 " --------------------------
-nnoremap <leader>w <Action>(SaveAll)
-xnoremap <leader>w <Action>(SaveAll)
+nnoremap <leader><BS> <Action>(CloseAllEditors)
 nnoremap <leader>q <Action>(CloseContent)
 nnoremap <leader>Q <Action>(editor.closeOtherTabs)
-nnoremap <leader><BS> <Action>(CloseAllEditors)
+nnoremap <leader>w <Action>(SaveAll)
+xnoremap <leader>w <Action>(SaveAll)
 nnoremap <leader>F <Action>(NewScratchFile)
 nnoremap <leader>B <Action>(NewScratchBuffer)
 nnoremap <leader>m <Action>(ShowBookmarks)
@@ -87,15 +86,14 @@ nnoremap ,m <Action>(GotoPreviousBookmark)
 " --------------------------
 " search, history & navigation
 " --------------------------
-" Search Everywhere tabs (All=<leader>s, Files=<C-p>, Actions=<C-S-p>)
-nnoremap <leader>s <Action>(SearchEverywhere)
+" Search Everywhere tabs
+nnoremap <leader>/ <Action>(SearchEverywhere)
 nnoremap gc <Action>(GotoClass)
 nnoremap gs <Action>(GotoSymbol)
 nnoremap ge <Action>(navigate.gotoEndpoint)
 nnoremap gm <Action>(navigate.searchEverywhere.plugin.allon2.mybatis-helper.statements)
 nnoremap gb <Action>(navigate.searchEverywhere.plugin.aritti.spring-beans.beans)
 " find & replace (FindInPath=<C-S-f>)
-nnoremap <leader>/ <Action>(Find)
 nnoremap <C-f> <Action>(Find)
 nnoremap <leader>r <Action>(ReplaceInPath)
 nnoremap ;u <Action>(FindWordAtCaret)
