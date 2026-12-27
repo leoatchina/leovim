@@ -222,8 +222,10 @@ xnoremap <M-g>l <Action>(LocalHistory.ShowSelectionHistory)
 " --------------------------
 " run & debug (Build=<C-S-b>)
 " --------------------------
+nnoremap <M-S-B> <Action>(build.rebuildProject)
 nnoremap <M-S-R> <Action>(Run)
 nnoremap <M-S-T> <Action>(RunClass)
+nnoremap <M-S-F> <Action>(build.buildArtifacts)
 nnoremap <M-e><CR> <Action>(Debug)
 nnoremap <M-e>r <Action>(Resume)
 nnoremap <M-e>. <Action>(Rerun)
